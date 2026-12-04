@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity, ImageBackground, ActivityIndicator, RefreshControl, Dimensions, Image,
+  View, Text, StyleSheet, ScrollView, TouchableOpacity, ImageBackground, ActivityIndicator, RefreshControl, Dimensions, Image, Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';   // CORREGIDO: respeta barra de estado y botones de Android
 import { useFocusEffect } from '@react-navigation/native';
@@ -119,6 +119,7 @@ function PhotoCard({ card, onPress }) {
 export function HomeScreen({ navigation }) {
   const { t } = useTranslation();   // NUEVO: idiomas
   const [usuario, setUsuario] = useState(null);
+  const abrirTarjeta = (c) => (c.route ? navigation.navigate(c.route) : Alert.alert(t(`home.tarjetas.${c.id}.titulo`), t('home.proximamente')));
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [solicitudesCount, setSolicitudesCount] = useState(0);
@@ -267,12 +268,12 @@ export function HomeScreen({ navigation }) {
             <View style={styles.grid}>
               <View style={styles.gridCol}>
                 {leftCards.map((c) => (
-                  <PhotoCard key={c.id} card={c} onPress={() => c.route && navigation.navigate(c.route)} />
+                  <PhotoCard key={c.id} card={c} onPress={() => abrirTarjeta(c)} />
                 ))}
               </View>
               <View style={styles.gridCol}>
                 {rightCards.map((c) => (
-                  <PhotoCard key={c.id} card={c} onPress={() => c.route && navigation.navigate(c.route)} />
+                  <PhotoCard key={c.id} card={c} onPress={() => abrirTarjeta(c)} />
                 ))}
               </View>
             </View>

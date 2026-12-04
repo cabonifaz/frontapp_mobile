@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { colors } from '../../constants';
-import { FILTERS, PLAYER_DATA } from '../../data/rankingData';
+import { FILTERS } from '../../data/rankingData';
 import { rankingService } from '../../services/rankingService';
 import { getAvatarSource } from '../../utils/avatars';
 
@@ -88,9 +88,9 @@ export function RankingGeneralScreen({ navigation }) {
           pos:        index + 1,
           id_usuario: p.id_usuario,
         }));
-        setAllPlayers(normalized.length ? normalized : (PLAYER_DATA[filter] ?? []));
+        setAllPlayers(normalized);
       })
-      .catch(() => setAllPlayers(PLAYER_DATA[filter] ?? []))
+      .catch(() => setAllPlayers([]))
       .finally(() => setLoading(false));
   }, [filter]);
 

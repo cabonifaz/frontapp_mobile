@@ -10,7 +10,6 @@ import { elegirUnaImagen } from '../../utils/elegirImagen';   // NUEVO (07): cá
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { colors } from '../../constants';
-import { PROFILE_MOCK } from '../../data/profileData';
 import { PrimaryButton } from '../../components/common';
 import { CircularCropModal } from '../../components/CircularCropModal';
 import { usuarioService } from '../../services/usuarioService';
@@ -128,7 +127,7 @@ function ManoDominanteSelector({ selected, onSelect }) {
 export function EditProfileScreen({ navigation, route }) {
   const { t } = useTranslation();   // NUEVO: idiomas
   const MESES = t('fechas.meses', { returnObjects: true });
-  const initial = route.params?.profile ?? PROFILE_MOCK;
+  const initial = route.params?.profile ?? {};
   const parts = (initial.nombre ?? '').split(' ');
   // NUEVO: fecha guardada 'AAAA-MM-DD' -> día / mes / año de los selectores
   const [fy, fm, fd] = (initial.fechaNacimiento ?? '').split('-');

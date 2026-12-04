@@ -7,7 +7,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
 import { colors } from '../../constants';
-import { COURTS, DATES, HOURS, MATCH_TYPES } from '../../data/buscarPartidoData';
+import { MATCH_TYPES } from '../../data/buscarPartidoData';
+import { maestroService } from '../../services/maestroService';
 import { partidoService } from '../../services/partidoService';
 import { doblesService, esDobles } from '../../services/doblesService';
 import { deporteActivo } from '../../utils/deporteActivo';   // NUEVO (07)
@@ -40,11 +41,14 @@ function formatHora(hora) {
 }
 
 function getFilteredPlayers(filters, base) {
-  return base.filter(p => {
-    // TODO: filtros visuales desactivados hasta que los modales usen datos reales del backend.
-    return true;
-  });
+  return base.filter(p =>
+    (!filters.cancha || p.club === filters.cancha) &&
+    (!filters.fecha  || p.date === filters.fecha) &&
+    (!filters.hora   || p.time === filters.hora));
 }
+
+// 'DD/MM/AAAA' -> 'AAAAMMDD' para ordenar
+const claveFecha = (f) => String(f).split('/').reverse().join('');
 
 function FilterChip({ label, active, onPress, onRemove }) {
   return (
@@ -116,7 +120,16 @@ function PlayerCard({ player, onPress, onRetarPress, yaRetado }) {
 function CanchaModal({ visible, onClose, onAdd }) {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
-  const filtered = COURTS.filter(c => c.name.toLowerCase().includes(search.toLowerCase()));
+  const [canchas, setCanchas] = useState([]);
+  useEffect(() => {
+    if (!visible) return;
+    maestroService.canchas()
+      .then(res => setCanchas((Array.isArray(res) ? res : []).map(c => ({
+        id: c.id_maestro, name: c.nombre, address: c.descripcion, uri: c.foto_url ?? c.valor,
+      }))))
+      .catch(() => setCanchas([]));
+  }, [visible]);
+  const filtered = canchas.filter(c => String(c.name).toLowerCase().includes(search.toLowerCase()));
   return (
     <Modal visible={visible} animationType="slide">
       <SafeAreaView style={styles.modalSafe}>
@@ -149,53 +162,32 @@ function CanchaModal({ visible, onClose, onAdd }) {
   );
 }
 
-function FechaModal({ visible, onClose, onAdd }) {
+// Lista de opciones tomada de los partidos publicados (fecha u hora)
+function OpcionesModal({ visible, titulo, opciones, onClose, onAdd }) {
   const { t } = useTranslation();
-  const [selected, setSelected] = useState('12');
+  const [selected, setSelected] = useState(null);
   return (
     <Modal visible={visible} animationType="slide">
       <SafeAreaView style={styles.modalSafe}>
         <View style={styles.modalHeader}>
-          <Text style={styles.modalTitle}>{t('buscar.seleccionaFecha')}</Text>
+          <Text style={styles.modalTitle}>{titulo}</Text>
           <TouchableOpacity onPress={onClose}><Ionicons name="close" size={24} color={colors.textPrimary} /></TouchableOpacity>
         </View>
-        <View style={styles.dateGrid}>
-          {DATES.map(d => (
-            <TouchableOpacity key={d} style={[styles.dateCell, selected === d && styles.dateCellActive]} onPress={() => setSelected(d)}>
-              <Text style={[styles.dateNum, selected === d && styles.dateNumActive]}>{d}</Text>
-              <Text style={[styles.dateMonth, selected === d && styles.dateMonthActive]}>FEB</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+        <ScrollView style={styles.modalScroll}>
+          {opciones.length === 0 ? (
+            <Text style={styles.radioText}>{t('buscar.vacio')}</Text>
+          ) : (
+            <View style={styles.hourGrid}>
+              {opciones.map(o => (
+                <TouchableOpacity key={o} style={[styles.hourCell, selected === o && styles.hourCellActive]} onPress={() => setSelected(o)}>
+                  <Text style={[styles.hourText, selected === o && styles.hourTextActive]}>{o}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
+        </ScrollView>
         <View style={styles.modalFooter}>
-          <TouchableOpacity style={styles.addFilterBtn} onPress={() => onAdd(`${selected} Feb`)}>
-            <Text style={styles.addFilterText}>{t('buscar.anadirFiltro')}</Text>
-          </TouchableOpacity>
-        </View>
-      </SafeAreaView>
-    </Modal>
-  );
-}
-
-function HoraModal({ visible, onClose, onAdd }) {
-  const { t } = useTranslation();
-  const [selected, setSelected] = useState('15:00');
-  return (
-    <Modal visible={visible} animationType="slide">
-      <SafeAreaView style={styles.modalSafe}>
-        <View style={styles.modalHeader}>
-          <Text style={styles.modalTitle}>{t('buscar.seleccionaHoras')}</Text>
-          <TouchableOpacity onPress={onClose}><Ionicons name="close" size={24} color={colors.textPrimary} /></TouchableOpacity>
-        </View>
-        <View style={styles.hourGrid}>
-          {HOURS.map(h => (
-            <TouchableOpacity key={h} style={[styles.hourCell, selected === h && styles.hourCellActive]} onPress={() => setSelected(h)}>
-              <Text style={[styles.hourText, selected === h && styles.hourTextActive]}>{h}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-        <View style={styles.modalFooter}>
-          <TouchableOpacity style={styles.addFilterBtn} onPress={() => onAdd(selected)}>
+          <TouchableOpacity style={styles.addFilterBtn} onPress={() => (selected ? onAdd(selected) : onClose())}>
             <Text style={styles.addFilterText}>{t('buscar.anadirFiltro')}</Text>
           </TouchableOpacity>
         </View>
@@ -427,8 +419,14 @@ export function BuscarPartidoScreen({ navigation }) {
       </View>
 
       <CanchaModal visible={openModal === 'cancha'} onClose={() => setOpenModal(null)} onAdd={v => applyFilter('cancha', v)} />
-      <FechaModal visible={openModal === 'fecha'} onClose={() => setOpenModal(null)} onAdd={v => applyFilter('fecha', v)} />
-      <HoraModal visible={openModal === 'hora'} onClose={() => setOpenModal(null)} onAdd={v => applyFilter('hora', v)} />
+      <OpcionesModal
+        visible={openModal === 'fecha'} titulo={t('buscar.seleccionaFecha')}
+        opciones={[...new Set(basePlayers.map(p => p.date))].sort((a, b) => claveFecha(a).localeCompare(claveFecha(b)))}
+        onClose={() => setOpenModal(null)} onAdd={v => applyFilter('fecha', v)} />
+      <OpcionesModal
+        visible={openModal === 'hora'} titulo={t('buscar.seleccionaHoras')}
+        opciones={[...new Set(basePlayers.map(p => p.time))].sort()}
+        onClose={() => setOpenModal(null)} onAdd={v => applyFilter('hora', v)} />
       <PartidoModal visible={openModal === 'partido'} onClose={() => setOpenModal(null)} onAdd={v => applyFilter('partido', v)} />
     </SafeAreaView>
   );
