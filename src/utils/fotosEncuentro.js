@@ -3,7 +3,7 @@ import { Alert } from 'react-native';
 import { elegirImagenes } from './elegirImagen';   // NUEVO (07): cámara o galería
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import i18n from '../i18n';
-import { uploadImage } from '../services/cloudinaryService';
+import { uploadImage } from '../services/imagenService';
 import { resultadoService } from '../services/resultadoService';
 
 export const MAX_FOTOS = 5;

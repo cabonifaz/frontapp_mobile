@@ -11,7 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { colors } from '../../constants';
 import { adminService } from '../../services/adminService';
-import { uploadImage } from '../../services/cloudinaryService';
+import { uploadImage } from '../../services/imagenService';
 import { elegirUnaImagen } from '../../utils/elegirImagen';
 import { getAvatarSource } from '../../utils/avatars';
 import { formatFechaCorta } from './AdminLigasScreen';

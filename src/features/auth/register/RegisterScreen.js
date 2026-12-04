@@ -15,7 +15,7 @@ import { authService } from '../../../services/authService';
 import { usuarioService } from '../../../services/usuarioService';
 import { DEPORTES, GENEROS, DEPORTE_DEFAULT } from '../../../constants/maestro';
 import { guardarDeporteActivo } from '../../../utils/deporteActivo';   // NUEVO (07)
-import { uploadImage } from '../../../services/cloudinaryService';
+import { uploadImage } from '../../../services/imagenService';
 
 // NUEVO: edad mínima para usar la app (la base de datos también lo valida: CFG_EDAD_MINIMA)
 const EDAD_MIN = 18;

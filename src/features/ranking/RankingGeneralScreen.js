@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  TextInput, Image, Modal, ActivityIndicator,
+  TextInput, Image, ActivityIndicator,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { colors } from '../../constants';
-import { TEMPORADAS, FILTERS, PLAYER_DATA } from '../../data/rankingData';
+import { FILTERS, PLAYER_DATA } from '../../data/rankingData';
 import { rankingService } from '../../services/rankingService';
 import { getAvatarSource } from '../../utils/avatars';
 
@@ -70,9 +70,6 @@ export function RankingGeneralScreen({ navigation }) {
   const { t } = useTranslation();   // NUEVO: idiomas
   const insets = useSafeAreaInsets();
   const [filter, setFilter] = useState('General');
-  const [temporada, setTemporada] = useState('Verano 2024');
-  const [showModal, setShowModal] = useState(false);
-  const [tempSelected, setTempSelected] = useState('Verano 2024');
   const [allPlayers, setAllPlayers] = useState([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
@@ -113,10 +110,6 @@ export function RankingGeneralScreen({ navigation }) {
           <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('ranking.general')}</Text>
-        <TouchableOpacity style={styles.tempBtn} onPress={() => { setTempSelected(temporada); setShowModal(true); }}>
-          <Text style={styles.tempText}>{temporada}</Text>
-          <Ionicons name="chevron-down" size={16} color={colors.textPrimary} />
-        </TouchableOpacity>
       </View>
 
       <ScrollView
@@ -168,34 +161,6 @@ export function RankingGeneralScreen({ navigation }) {
           </>
         )}
       </ScrollView>
-
-      <Modal visible={showModal} animationType="slide" transparent>
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalSheet, { paddingBottom: 40 + insets.bottom }]}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>{t('ranking.temporada')}</Text>
-              <TouchableOpacity onPress={() => setShowModal(false)}>
-                <Ionicons name="close" size={24} color={colors.textPrimary} />
-              </TouchableOpacity>
-            </View>
-            {TEMPORADAS.map((t) => (
-              <TouchableOpacity key={t} style={styles.modalOption} onPress={() => setTempSelected(t)}>
-                <View style={[styles.radioOuter, tempSelected === t && styles.radioOuterActive]}>
-                  {tempSelected === t && <View style={styles.radioInner} />}
-                </View>
-                <Text style={styles.modalOptionText}>{t}</Text>
-              </TouchableOpacity>
-            ))}
-            <View style={{ flex: 1 }} />
-            <TouchableOpacity
-              style={styles.filterApplyBtn}
-              onPress={() => { setTemporada(tempSelected); setShowModal(false); }}
-            >
-              <Text style={styles.filterApplyText}>{t('ranking.filtrar')}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
     </View>
   );
 }
@@ -207,8 +172,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24, paddingTop: 12, paddingBottom: 12,
   },
   headerTitle: { flex: 1, fontSize: 20, fontWeight: 'bold', color: colors.textPrimary },
-  tempBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  tempText: { fontSize: 13, color: colors.textPrimary, fontWeight: '500' },
 
   content: { paddingHorizontal: 24, paddingTop: 4 },
   hint: { fontSize: 13, color: colors.textSecondary, lineHeight: 19, marginBottom: 14 },
@@ -258,25 +221,4 @@ const styles = StyleSheet.create({
   playerName: { fontSize: 15, fontWeight: '600', color: colors.textPrimary },
   playerPts: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
 
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
-  modalSheet: {
-    backgroundColor: colors.background, borderTopLeftRadius: 24, borderTopRightRadius: 24,
-    paddingHorizontal: 24, minHeight: '55%',
-  },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 20 },
-  modalTitle: { fontSize: 18, fontWeight: 'bold', color: colors.textPrimary },
-  modalOption: {
-    flexDirection: 'row', alignItems: 'center', gap: 14,
-    paddingVertical: 16, paddingHorizontal: 16,
-    backgroundColor: colors.surface, borderRadius: 14, marginBottom: 10,
-  },
-  radioOuter: {
-    width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.border,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  radioOuterActive: { borderColor: colors.primary },
-  radioInner: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },
-  modalOptionText: { fontSize: 15, color: colors.textPrimary },
-  filterApplyBtn: { backgroundColor: colors.accent, borderRadius: 30, paddingVertical: 18, alignItems: 'center', marginTop: 16 },
-  filterApplyText: { fontSize: 16, fontWeight: '700', color: colors.primary },
 });

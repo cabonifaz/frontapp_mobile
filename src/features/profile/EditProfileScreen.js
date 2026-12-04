@@ -14,7 +14,7 @@ import { PROFILE_MOCK } from '../../data/profileData';
 import { PrimaryButton } from '../../components/common';
 import { CircularCropModal } from '../../components/CircularCropModal';
 import { usuarioService } from '../../services/usuarioService';
-import { uploadImage } from '../../services/cloudinaryService';
+import { uploadImage } from '../../services/imagenService';
 import { MANOS_DOMINANTES } from '../../constants/maestro';   // NUEVO (036)
 import { getAvatarSource } from '../../utils/avatars';
 

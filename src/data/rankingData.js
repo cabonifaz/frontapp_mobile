@@ -1,4 +1,3 @@
-export const TEMPORADAS = ['Verano 2024', 'Invierno 2023', 'Verano 2023', 'Invierno 2022'];
 export const FILTERS = ['General', 'Masculino', 'Femenino'];
 
 export const PLAYERS_GENERAL = [

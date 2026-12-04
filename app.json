@@ -30,8 +30,11 @@
       },
       "permissions": [
         "android.permission.INTERNET",
-        "android.permission.CAMERA",
-        "android.permission.RECORD_AUDIO"
+        "android.permission.CAMERA"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "com.google.android.gms.permission.AD_ID"
       ],
       "package": "es.geekytech.ranked",
       "usesCleartextTraffic": false
@@ -63,7 +66,8 @@
         "expo-image-picker",
         {
           "photosPermission": "Ranked necesita acceso a tus fotos para tu foto de perfil y las fotos del encuentro.",
-          "cameraPermission": "Ranked necesita la cámara para tomar tu foto de perfil y las fotos del encuentro."
+          "cameraPermission": "Ranked necesita la cámara para tomar tu foto de perfil y las fotos del encuentro.",
+          "microphonePermission": false
         }
       ]
     ],
