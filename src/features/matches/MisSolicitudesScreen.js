@@ -592,10 +592,15 @@ export function MisSolicitudesScreen({ navigation, route }) {
                   const pId = p.id_partido ?? p.id ?? idx;
                   return (
                     <View key={pId} style={styles.partidoCard}>
-                      <Image
-                        source={{ uri: p.foto_cancha_url ?? p.uri ?? 'https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?w=200&q=80' }}
-                        style={styles.partidoImg}
-                      />
+                      {/* La foto es la de la cancha del partido; si la cancha no tiene foto, un recuadro neutro
+                          (antes se mostraba una foto genérica que no era de esa cancha) */}
+                      {(p.foto_cancha_url ?? p.uri) ? (
+                        <Image source={{ uri: p.foto_cancha_url ?? p.uri }} style={styles.partidoImg} />
+                      ) : (
+                        <View style={[styles.partidoImg, { backgroundColor: '#E0E0E0', alignItems: 'center', justifyContent: 'center' }]}>
+                          <Ionicons name="image-outline" size={28} color={colors.textSecondary} />
+                        </View>
+                      )}
                       <View style={styles.partidoInfo}>
                         <Text style={styles.partidoCancha}>{p.nombre_cancha ?? p.cancha ?? t('solicitudes.cancha')}</Text>
                         <View style={styles.metaRow}>

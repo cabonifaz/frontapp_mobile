@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
 import { colors } from '../../constants';
-import { FiltroUbicacion, coincideCancha } from '../../components/FiltroUbicacion';
+import { SelectorCancha } from '../../components/SelectorCancha';
 import { MATCH_TYPES } from '../../data/buscarPartidoData';
 import { maestroService } from '../../services/maestroService';
 import { partidoService } from '../../services/partidoService';
@@ -43,7 +43,7 @@ function formatHora(hora) {
 
 function getFilteredPlayers(filters, base) {
   return base.filter(p =>
-    (!filters.cancha || p.club === filters.cancha) &&
+    (!filters.cancha || String(p.club ?? '').startsWith(filters.cancha)) &&
     (!filters.fecha  || p.date === filters.fecha) &&
     (!filters.hora   || p.time === filters.hora));
 }
@@ -118,58 +118,6 @@ function PlayerCard({ player, onPress, onRetarPress, yaRetado }) {
   );
 }
 
-function CanchaModal({ visible, onClose, onAdd }) {
-  const { t } = useTranslation();
-  const [search, setSearch] = useState('');
-  const [ubicacion, setUbicacion] = useState(null);   // departamento elegido (null = todos)
-  const [canchas, setCanchas] = useState([]);
-  useEffect(() => {
-    if (!visible) return;
-    maestroService.canchas()
-      .then(res => setCanchas((Array.isArray(res) ? res : []).map(c => ({
-        id: c.id_maestro, name: c.nombre, address: c.descripcion, uri: c.foto_url ?? c.valor,
-      }))))
-      .catch(() => setCanchas([]));
-  }, [visible]);
-  const filtered = canchas.filter(c => coincideCancha(c, ubicacion, search));
-  return (
-    <Modal visible={visible} animationType="slide">
-      <SafeAreaView style={styles.modalSafe}>
-        <View style={styles.modalHeader}>
-          <Text style={styles.modalTitle}>{t('buscar.seleccionaCancha')}</Text>
-          <TouchableOpacity onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-            <Ionicons name="close" size={24} color={colors.textPrimary} />
-          </TouchableOpacity>
-        </View>
-        <View style={styles.modalSearchBar}>
-          <Ionicons name="search" size={18} color={colors.dark} />
-          <TextInput style={styles.modalSearchInput} placeholder={t('buscar.buscarCancha')} placeholderTextColor="#9E9E9E" value={search} onChangeText={setSearch} />
-        </View>
-        <FiltroUbicacion canchas={canchas} valor={ubicacion} onChange={setUbicacion} />
-        <ScrollView style={styles.modalScroll}>
-          {filtered.map(c => (
-            <TouchableOpacity key={c.id} style={styles.courtCard} onPress={() => onAdd(c.name)}>
-              {c.uri ? (
-                <Image source={{ uri: c.uri }} style={styles.courtImg} />
-              ) : (
-                <View style={[styles.courtImg, { backgroundColor: '#E0E0E0', alignItems: 'center', justifyContent: 'center' }]}>
-                  <Ionicons name="image-outline" size={28} color={colors.textSecondary} />
-                </View>
-              )}
-              <View style={styles.courtInfo}>
-                <Text style={styles.courtName}>{c.name}</Text>
-                <View style={styles.courtAddressRow}>
-                  <Ionicons name="location-outline" size={14} color={colors.textSecondary} />
-                  <Text style={styles.courtAddress}> {c.address}</Text>
-                </View>
-              </View>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </SafeAreaView>
-    </Modal>
-  );
-}
 
 // Lista de opciones tomada de los partidos publicados (fecha u hora)
 function OpcionesModal({ visible, titulo, opciones, onClose, onAdd }) {
@@ -427,7 +375,7 @@ export function BuscarPartidoScreen({ navigation }) {
         </TouchableOpacity>
       </View>
 
-      <CanchaModal visible={openModal === 'cancha'} onClose={() => setOpenModal(null)} onAdd={v => applyFilter('cancha', v)} />
+      <SelectorCancha soloClub visible={openModal === 'cancha'} onClose={() => setOpenModal(null)} onSelect={c => applyFilter('cancha', c.nombre)} />
       <OpcionesModal
         visible={openModal === 'fecha'} titulo={t('buscar.seleccionaFecha')}
         opciones={[...new Set(basePlayers.map(p => p.date))].sort((a, b) => claveFecha(a).localeCompare(claveFecha(b)))}

@@ -245,6 +245,7 @@
     "deporteFavorito": "Favorite sport",
     "club": "Club",
     "deportesPractica": "Sports played",
+    "edadAnios": "{{n}} years old",
     "sobreMi": "About me",
     "sinResultados": "No results yet",
     "local": "Home",
@@ -307,6 +308,17 @@
     "deportes": "Sports I play",
     "deportesHint": "Choose up to 3. You will only see those sports when you enter.",
     "deportesMinimo": "Keep at least one sport selected."
+  },
+  "selectorCancha": {
+    "tuClub": "YOUR CLUB",
+    "unaCancha": "1 court",
+    "canchasN": "{{n}} courts",
+    "canchaN": "Court {{n}}",
+    "desde": "From S/ {{precio}} per hour",
+    "invitado": "Guest fee: S/ {{precio}}",
+    "datosReferenciales": "Sample prices and photos (for reference only).",
+    "eligeCancha": "Choose the court",
+    "sinResultados": "No clubs match that filter."
   },
   "club": {
     "etiqueta": "Club I belong to (optional)",

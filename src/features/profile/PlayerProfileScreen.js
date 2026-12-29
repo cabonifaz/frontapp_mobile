@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { colors } from '../../constants';
 import { rankingService } from '../../services/rankingService';
 import { usuarioService } from '../../services/usuarioService';
+import { IconoGenero } from '../../components/IconoGenero';
 
 // Nombre (traducido) de cada deporte, para la lista de deportes que practica el jugador
 const CLAVE_DEPORTE = {
@@ -368,6 +369,7 @@ export function PlayerProfileScreen({ navigation, route }) {
   const p = {
     ...(profile ?? {}),
     club: extra?.club ?? null,
+    genero: extra?.genero ?? null,
     deportesLista: extra?.deportes ? String(extra.deportes).split(',') : [],
   };
   const nombreVisible = p.nombre ?? t('perfil.jugador');
@@ -471,7 +473,10 @@ export function PlayerProfileScreen({ navigation, route }) {
             <Text style={styles.rankBadgeText}>{p.ranking ?? t('header.sinRanking')}</Text>
           </View>
 
-          <Text style={styles.name}>{nombreVisible}</Text>
+          <View style={styles.nombreFila}>
+            <Text style={styles.name}>{nombreVisible}</Text>
+            <IconoGenero genero={p.genero} size={22} />
+          </View>
           <Text style={styles.ptsText}>{Number(p.pts ?? 0).toFixed(1)} pts</Text>
           {/* NUEVO (037): seguidores */}
           {seguidores > 0 && (
@@ -637,9 +642,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface, borderRadius: 14, padding: 16,
     marginBottom: 10, width: '100%',
   },
-  statRowLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  statRowLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flexShrink: 0 },
   statRowLabel: { fontSize: 15, fontWeight: '600', color: colors.textPrimary },
-  statRowValue: { fontSize: 15, fontWeight: '600', color: colors.textPrimary },
+  // El valor ocupa el espacio que queda y, si es largo (varios deportes, nombre del club), baja de línea
+  statRowValue: { flex: 1, marginLeft: 12, textAlign: 'right', fontSize: 15, fontWeight: '600', color: colors.textPrimary },
+  nombreFila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   sobreMiCard: {
     backgroundColor: colors.surface, borderRadius: 14, padding: 16,
     marginTop: 10, width: '100%',

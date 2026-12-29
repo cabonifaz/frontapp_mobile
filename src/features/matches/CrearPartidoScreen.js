@@ -14,7 +14,7 @@ import { doblesService } from '../../services/doblesService';
 import { getAvatarSource } from '../../utils/avatars';
 import { TIPOS_JUEGO } from '../../constants/maestro';
 import { deporteActivo } from '../../utils/deporteActivo';   // NUEVO (07)
-import { FiltroUbicacion, coincideCancha } from '../../components/FiltroUbicacion';
+import { SelectorCancha } from '../../components/SelectorCancha';
 
 const HORAS = [
   '07:00', '08:00', '09:00', '10:00', '11:00', '12:00',
@@ -57,74 +57,6 @@ const MODALIDADES = [
 
 const DAYS = getNextDays(14);
 
-function CanchaModal({ visible, onClose, onSelect, courts, loadingCanchas }) {
-  const { t } = useTranslation();
-  const [search, setSearch] = useState('');
-  const [ubicacion, setUbicacion] = useState(null);   // departamento elegido (null = todos)
-
-  const filtered = courts.filter(c => coincideCancha(c, ubicacion, search));
-
-  return (
-    <Modal visible={visible} animationType="slide">
-      <SafeAreaView style={styles.modalSafe}>
-        <View style={styles.modalHeader}>
-          <Text style={styles.modalTitle}>{t('crear.cancha.seleccionar')}</Text>
-          <TouchableOpacity onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-            <Ionicons name="close" size={24} color={colors.textPrimary} />
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.searchBar}>
-          <Ionicons name="search" size={18} color={colors.textSecondary} />
-          <TextInput
-            style={styles.searchInput}
-            placeholder={t('crear.cancha.buscar')}
-            placeholderTextColor={colors.textSecondary}
-            value={search}
-            onChangeText={setSearch}
-            underlineColorAndroid="transparent"
-          />
-        </View>
-
-        <FiltroUbicacion canchas={courts} valor={ubicacion} onChange={setUbicacion} />
-
-        {loadingCanchas ? (
-          <ActivityIndicator size="large" color={colors.accent} style={{ marginTop: 40 }} />
-        ) : (
-          <ScrollView contentContainerStyle={styles.modalListContent}>
-            {filtered.map(c => {
-              const idCancha = c.id_maestro ?? c.id;
-              const nombreCancha = c.name ?? c.nombre ?? t('crear.cancha.nombre');
-              const uriCancha = c.uri ?? c.foto_url;
-              const direccionCancha = c.address ?? c.descripcion;
-
-              return (
-                <TouchableOpacity key={idCancha} style={styles.courtCard} onPress={() => onSelect(c)}>
-                  {uriCancha ? (
-                    <Image source={{ uri: uriCancha }} style={styles.courtImg} />
-                  ) : (
-                    <View style={[styles.courtImg, styles.canchaImgPlaceholder]}>
-                      <Ionicons name="image-outline" size={28} color={colors.textSecondary} />
-                    </View>
-                  )}
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.courtName}>{nombreCancha}</Text>
-                    {direccionCancha ? (
-                      <View style={styles.addressRow}>
-                        <Ionicons name="location-outline" size={14} color={colors.textSecondary} />
-                        <Text style={styles.courtAddress}> {direccionCancha}</Text>
-                      </View>
-                    ) : null}
-                  </View>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-        )}
-      </SafeAreaView>
-    </Modal>
-  );
-}
 
 // NUEVO: selector de amigo para el reto directo
 function AmigoModal({ visible, onClose, onSelect, onIrRanking, titulo, excluir = [] }) {
@@ -321,23 +253,6 @@ export function CrearPartidoScreen({ navigation, route }) {
   const esDirecto = esAmistoso && modalidad === 'amigo';
   const textoTipoJuego = (v) => (v === 'Dobles' ? t('partidos.dobles') : t('partidos.singles'));
 
-  // --- CANCHAS REALES DESDE LA API ---
-  const [canchas, setCanchas] = useState([]);
-  const [loadingCanchas, setLoadingCanchas] = useState(true);
-
-  useEffect(() => {
-    async function fetchCanchas() {
-      try {
-        const res = await maestroService.canchas();
-        setCanchas(res ?? []);
-      } catch (e) {
-        console.error('Error al cargar canchas:', e);
-      } finally {
-        setLoadingCanchas(false);
-      }
-    }
-    fetchCanchas();
-  }, []);
 
   useEffect(() => {
     if (hora && fecha) {
@@ -754,13 +669,7 @@ export function CrearPartidoScreen({ navigation, route }) {
         </TouchableOpacity>
       </View>
 
-      <CanchaModal
-        visible={showCanchaModal}
-        onClose={() => setShowCanchaModal(false)}
-        onSelect={c => { setCancha(c); setShowCanchaModal(false); }}
-        courts={canchas}
-        loadingCanchas={loadingCanchas}
-      />
+      <SelectorCancha visible={showCanchaModal} onClose={() => setShowCanchaModal(false)} onSelect={c => { setCancha(c); setShowCanchaModal(false); }} />
 
       <AmigoModal
         visible={showAmigoModal}

@@ -11,6 +11,8 @@ import { useTranslation } from 'react-i18next';
 import { colors } from '../../constants';
 import { usuarioService } from '../../services/usuarioService';
 import { authService } from '../../services/authService';
+import { IconoGenero } from '../../components/IconoGenero';
+import { edadDesde } from '../../utils/edad';
 
 // Nombre (traducido) de cada deporte, para la lista de deportes que practica el jugador
 const CLAVE_DEPORTE = {
@@ -212,7 +214,9 @@ function DetallesTab({ p }) {
         value={p.manoDominante ? t(`mano.${p.manoDominante}`) : t('mano.sinDefinir')} />
       {/* NUEVO: fecha de nacimiento (solo la ve el propio jugador) */}
       <StatRow icon="calendar-outline" label={t('editarPerfil.fechaNacimiento')}
-        value={p.fechaNacimiento ? p.fechaNacimiento.split('-').reverse().join('/') : t('mano.sinDefinir')} />
+        value={p.fechaNacimiento
+          ? `${p.fechaNacimiento.split('-').reverse().join('/')}${edadDesde(p.fechaNacimiento) != null ? ` (${t('perfil.edadAnios', { n: edadDesde(p.fechaNacimiento) })})` : ''}`
+          : t('mano.sinDefinir')} />
       {p.sobreMi ? (
         <View style={styles.sobreMiCard}>
           <Text style={styles.sobreMiTitle}>{t('perfil.sobreMi')}</Text>
@@ -376,7 +380,10 @@ export function ProfileScreen({ navigation }) {
             <Text style={styles.rankBadgeText}>{p.ranking ?? t('header.sinRanking')}</Text>
           </View>
 
-          <Text style={styles.name}>{p.nombre ?? t('perfil.miPerfil')}</Text>
+          <View style={styles.nombreFila}>
+            <Text style={styles.name}>{p.nombre ?? t('perfil.miPerfil')}</Text>
+            <IconoGenero genero={p.genero} size={22} />
+          </View>
           <Text style={styles.ptsText}>{Number(p.pts ?? 0).toFixed(1)} pts</Text>
 
           {/* NUEVO: calificaciones */}
@@ -526,9 +533,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 14, padding: 16, marginBottom: 10, width: '100%',
   },
-  statRowLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  statRowLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flexShrink: 0 },
   statRowLabel: { fontSize: 15, fontWeight: '600', color: colors.textPrimary },
-  statRowValue: { fontSize: 15, fontWeight: '600', color: colors.textPrimary },
+  // El valor ocupa el espacio que queda y, si es largo (varios deportes, nombre del club), baja de línea
+  statRowValue: { flex: 1, marginLeft: 12, textAlign: 'right', fontSize: 15, fontWeight: '600', color: colors.textPrimary },
+  nombreFila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
 
   sobreMiCard: {
     backgroundColor: colors.surface, borderRadius: 14,

@@ -245,6 +245,7 @@
     "deporteFavorito": "Deporte Favorito",
     "club": "Club",
     "deportesPractica": "Deportes que practica",
+    "edadAnios": "{{n}} años",
     "sobreMi": "Sobre mí",
     "sinResultados": "Sin resultados registrados",
     "local": "Local",
@@ -307,6 +308,17 @@
     "deportes": "Deportes que practico",
     "deportesHint": "Elige hasta 3. Solo verás esos deportes al entrar.",
     "deportesMinimo": "Deja al menos un deporte elegido."
+  },
+  "selectorCancha": {
+    "tuClub": "TU CLUB",
+    "unaCancha": "1 cancha",
+    "canchasN": "{{n}} canchas",
+    "canchaN": "Cancha {{n}}",
+    "desde": "Desde S/ {{precio}} por hora",
+    "invitado": "Costo por invitado: S/ {{precio}}",
+    "datosReferenciales": "Precios y fotos referenciales (de ejemplo).",
+    "eligeCancha": "Elige la cancha",
+    "sinResultados": "No hay clubes con ese filtro."
   },
   "club": {
     "etiqueta": "Club al que pertenezco (opcional)",

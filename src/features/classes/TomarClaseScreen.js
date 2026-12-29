@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { colors } from '../../constants';
 import { maestroService } from '../../services/maestroService';
 import { resumenHorario, MAX_HORAS_CLASE } from './horasClase';
-import { FiltroUbicacion, coincideCancha } from '../../components/FiltroUbicacion';
+import { SelectorCancha } from '../../components/SelectorCancha';
 
 const HORAS = [
   '07:00', '08:00', '09:00', '10:00', '11:00', '12:00',
@@ -54,83 +54,6 @@ function siguienteSeleccion(actual, h) {
   return [h]; // no es contigua: empieza un bloque nuevo
 }
 
-function CanchaModal({ visible, onClose, onSelect }) {
-  const { t } = useTranslation();
-  const [search, setSearch] = useState('');
-  const [ubicacion, setUbicacion] = useState(null);   // departamento elegido (null = todos)
-  const [canchas, setCanchas] = useState([]);
-  const [loadingCanchas, setLoadingCanchas] = useState(true);
-
-  useEffect(() => {
-    if (!visible) return;
-    setLoadingCanchas(true);
-    maestroService.canchas()
-      .then(res => setCanchas(Array.isArray(res) ? res : []))
-      .catch(() => setCanchas([]))
-      .finally(() => setLoadingCanchas(false));
-  }, [visible]);
-
-  const filtered = canchas.filter(c => coincideCancha(c, ubicacion, search));
-
-  return (
-    <Modal visible={visible} animationType="slide">
-      <SafeAreaView style={styles.modalSafe}>
-        <View style={styles.modalHeader}>
-          <Text style={styles.modalTitle}>{t('crear.cancha.seleccionar')}</Text>
-          <TouchableOpacity onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-            <Ionicons name="close" size={24} color={colors.textPrimary} />
-          </TouchableOpacity>
-        </View>
-        <View style={styles.searchBar}>
-          <Ionicons name="search" size={18} color={colors.dark} />
-          <TextInput
-            style={styles.searchInput}
-            placeholder={t('crear.cancha.buscar')}
-            placeholderTextColor="#9E9E9E"
-            value={search}
-            onChangeText={setSearch}
-            underlineColorAndroid="transparent"
-          />
-        </View>
-        <FiltroUbicacion canchas={canchas} valor={ubicacion} onChange={setUbicacion} />
-        {loadingCanchas ? (
-          <ActivityIndicator size="large" color={colors.accent} style={{ marginTop: 40 }} />
-        ) : (
-          <ScrollView>
-            {filtered.map((c, i) => {
-              const id      = c.id_maestro ?? c.id ?? String(i);
-              const nombre  = c.nombre ?? c.name ?? t('crear.cancha.nombre');
-              const address = c.descripcion ?? c.valor ?? c.address ?? '';
-              const fotoUri = c.foto_url ?? c.uri ?? null;
-              return (
-                <TouchableOpacity
-                  key={id}
-                  style={styles.courtCard}
-                  onPress={() => onSelect({ id, nombre, address, fotoUri })}
-                >
-                  {fotoUri ? (
-                    <Image source={{ uri: fotoUri }} style={styles.courtImg} />
-                  ) : (
-                    <View style={[styles.courtImg, { backgroundColor: '#E0E0E0', alignItems: 'center', justifyContent: 'center' }]}>
-                      <Ionicons name="tennisball-outline" size={28} color={colors.textSecondary} />
-                    </View>
-                  )}
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.courtName}>{nombre}</Text>
-                    <View style={styles.addressRow}>
-                      <Ionicons name="location-outline" size={14} color={colors.textSecondary} />
-                      <Text style={styles.courtAddress}> {address}</Text>
-                    </View>
-                  </View>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-        )}
-      </SafeAreaView>
-    </Modal>
-  );
-}
 
 export function TomarClaseScreen({ navigation }) {
   const { t } = useTranslation();   // NUEVO: idiomas
@@ -266,11 +189,7 @@ export function TomarClaseScreen({ navigation }) {
         </TouchableOpacity>
       </View>
 
-      <CanchaModal
-        visible={showCanchaModal}
-        onClose={() => setShowCanchaModal(false)}
-        onSelect={c => { setCancha(c); setShowCanchaModal(false); }}
-      />
+      <SelectorCancha visible={showCanchaModal} onClose={() => setShowCanchaModal(false)} onSelect={c => { setCancha(c); setShowCanchaModal(false); }} />
     </SafeAreaView>
   );
 }
