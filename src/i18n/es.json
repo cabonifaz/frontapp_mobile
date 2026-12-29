@@ -318,6 +318,7 @@
     "invitado": "Costo por invitado: S/ {{precio}}",
     "datosReferenciales": "Precios y fotos referenciales (de ejemplo).",
     "eligeCancha": "Elige la cancha",
+    "elegirEsta": "Elegir esta cancha",
     "sinResultados": "No hay clubes con ese filtro."
   },
   "club": {

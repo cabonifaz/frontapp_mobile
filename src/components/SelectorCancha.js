@@ -60,9 +60,8 @@ export function SelectorCancha({ visible, onClose, onSelect, soloClub = false })
     setClub(c);
     try {
       const lista = await maestroService.canchasDeClub(c.id_club, deporteActivo());
-      const arr = Array.isArray(lista) ? lista : [];
-      if (arr.length === 1) { setClub(null); onSelect(adaptar(c, arr[0])); return; }   // un club con una sola cancha
-      setCanchas(arr);
+      // Todos los clubes abren su detalle (también los de una sola cancha)
+      setCanchas(Array.isArray(lista) ? lista : []);
     } catch {
       setCanchas([]);
     } finally {
@@ -111,10 +110,17 @@ export function SelectorCancha({ visible, onClose, onSelect, soloClub = false })
             <Text style={styles.referencial}>{t('selectorCancha.datosReferenciales')}</Text>
           )}
 
-          <Text style={styles.eligeTitulo}>{t('selectorCancha.eligeCancha')}</Text>
+          {/* Club con una sola cancha: un botón; con varias: las canchas numeradas */}
+          {!cargandoCanchas && canchas.length === 1 ? (
+            <TouchableOpacity style={styles.botonElegir} activeOpacity={0.85} onPress={() => onSelect(adaptar(c, canchas[0]))}>
+              <Text style={styles.botonElegirTxt}>{t('selectorCancha.elegirEsta')}</Text>
+            </TouchableOpacity>
+          ) : (
+            <Text style={styles.eligeTitulo}>{t('selectorCancha.eligeCancha')}</Text>
+          )}
           {cargandoCanchas ? (
             <ActivityIndicator color={colors.accent} style={{ marginVertical: 20 }} />
-          ) : (
+          ) : canchas.length === 1 ? null : (
             Object.keys(grupos).map(sede => (
               <View key={sede || '_'} style={{ marginBottom: 14 }}>
                 {sede ? <Text style={styles.sedeTitulo}>{sede}</Text> : null}
@@ -256,6 +262,10 @@ const styles = StyleSheet.create({
   datoTxt: { flex: 1, fontSize: 15, fontWeight: '600', color: colors.textPrimary },
   referencial: { fontSize: 12, fontStyle: 'italic', color: colors.textSecondary, marginTop: 8 },
   eligeTitulo: { fontSize: 17, fontWeight: '700', color: colors.textPrimary, marginTop: 22, marginBottom: 10 },
+  botonElegir: {
+    backgroundColor: colors.accent, borderRadius: 30, paddingVertical: 15, alignItems: 'center', marginTop: 22,
+  },
+  botonElegirTxt: { fontSize: 16, fontWeight: '800', color: '#FFFFFF' },
   sedeTitulo: { fontSize: 14, fontWeight: '700', color: colors.textSecondary, marginBottom: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   chip: {

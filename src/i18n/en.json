@@ -318,6 +318,7 @@
     "invitado": "Guest fee: S/ {{precio}}",
     "datosReferenciales": "Sample prices and photos (for reference only).",
     "eligeCancha": "Choose the court",
+    "elegirEsta": "Choose this court",
     "sinResultados": "No clubs match that filter."
   },
   "club": {
