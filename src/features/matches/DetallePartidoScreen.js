@@ -168,6 +168,11 @@ export function DetallePartidoScreen({ navigation, route }) {
 
   // NUEVO: dobles
   const esDoblesPartido = Number(item.es_dobles ?? 0) === 1;
+  // APP-AVO-069: en dobles, el partido es mixto si hay jugadores de los dos géneros
+  const generosJugadores = new Set(
+    jugadores.filter(j => Number(j.retirado ?? 0) !== 1 && j.genero).map(j => j.genero)
+  );
+  const esMixto = esDoblesPartido && generosJugadores.size >= 2;
   const yoJugador   = jugadores.find(j => Number(j.es_yo) === 1) ?? null;
   const miEquipo    = Number(yoJugador?.equipo ?? item.mi_equipo ?? 0) || null;
   const miPareja    = jugadores.filter(j => Number(j.equipo) === miEquipo);
@@ -403,6 +408,13 @@ export function DetallePartidoScreen({ navigation, route }) {
             <Text style={styles.tipoAmistosoText}>
               {esRankeado ? t('detalle.rankeado') : t('detalle.amistoso')}{esDoblesPartido ? t('detalle.doblesSufijo') : ''} · {formatoSets}
             </Text>
+          </View>
+        )}
+
+        {esMixto && (
+          <View style={styles.tipoAmistoso}>
+            <Ionicons name="male-female-outline" size={16} color={colors.textPrimary} />
+            <Text style={styles.tipoAmistosoText}>{t('detalle.mixto')}</Text>
           </View>
         )}
 
