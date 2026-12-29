@@ -1063,7 +1063,7 @@
     "invalido": "Ingresa un marcador válido.",
     "empate": "Un set no puede terminar empatado.",
     "incompleto": "El set aún no termina: se juega a {{meta}} puntos.",
-    "diferencia": "Se juega a {{meta}}. Desde {{empate}}-{{empate}} se gana por 2 puntos (por ejemplo {{ejemplo}}).",
+    "diferencia": "Se juega a {{meta}}. Desde {{empate}}-{{empate}} se gana por 2 puntos (por ejemplo {{ejemplo}}) y el set termina, como máximo, en {{tope}}.",
     "recordatorio": "Se juega a {{meta}} puntos. Desde {{empate}}-{{empate}} se gana por 2."
   },
   "vivo": {

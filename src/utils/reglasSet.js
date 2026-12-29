@@ -33,6 +33,12 @@ export function puntosParaGanar(esDobles) {
   return esDobles ? metas.dobles : metas.singles;
 }
 
+// Tope del set: el set termina como máximo aquí (singles meta + 5 = 20, dobles meta + 4 = 25).
+// Es la misma cuenta que hace el servidor (fn_set_tope).
+export function topeSet(esDobles) {
+  return puntosParaGanar(esDobles) + (esDobles ? 4 : 5);
+}
+
 /**
  * Devuelve null si el set es válido; si no, { clave, params } para i18n.
  */
@@ -48,9 +54,11 @@ export function validarSet(a, b, esDobles) {
   const gana = Math.max(x, y);
   const pierde = Math.min(x, y);
   if (gana < meta) return { clave: 'reglasSet.incompleto', params: { meta } };
+  const tope = topeSet(esDobles);
   if (gana === meta && pierde <= meta - 2) return null;
-  if (gana > meta && gana - pierde === 2) return null;
-  return { clave: 'reglasSet.diferencia', params: { meta, empate: meta - 1, ejemplo: `${meta + 1}-${meta - 1}` } };
+  // Pasada la meta se gana por 2; el tope cierra el set (20-19 / 25-24).
+  if (gana > meta && gana <= tope && (gana - pierde === 2 || (gana === tope && pierde === tope - 1))) return null;
+  return { clave: 'reglasSet.diferencia', params: { meta, empate: meta - 1, ejemplo: `${meta + 1}-${meta - 1}`, tope } };
 }
 
 // ¿El set terminó con este marcador? (para el marcador en vivo)

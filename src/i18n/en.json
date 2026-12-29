@@ -1063,7 +1063,7 @@
     "invalido": "Enter a valid score.",
     "empate": "A set can't end in a tie.",
     "incompleto": "The set isn't over yet: it's played to {{meta}} points.",
-    "diferencia": "Sets are played to {{meta}}. From {{empate}}-{{empate}} you must win by 2 (for example {{ejemplo}}).",
+    "diferencia": "Sets are played to {{meta}}. From {{empate}}-{{empate}} you must win by 2 (for example {{ejemplo}}), and a set ends at {{tope}} at most.",
     "recordatorio": "Played to {{meta}} points. From {{empate}}-{{empate}} win by 2."
   },
   "vivo": {

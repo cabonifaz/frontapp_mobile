@@ -19,7 +19,10 @@ export function SplashScreen({ navigation }) {
       const loggedIn = await authService.isLoggedIn();
       if (!loggedIn) { navigation.replace('Login'); return; }
       // NUEVO: cuenta sin cuestionario (Google / Facebook) → completar el registro
-      if (await usuarioService.necesitaCuestionario()) {
+      const faltaCuestionario = await usuarioService.necesitaCuestionario();
+      // Si el servidor rechazó el token (sesión vencida), api.js ya cerró la sesión: al inicio de sesión
+      if (!(await authService.isLoggedIn())) { navigation.replace('Login'); return; }
+      if (faltaCuestionario) {
         navigation.replace('Register', { completar: true });
         return;
       }
