@@ -14,6 +14,7 @@ import { doblesService } from '../../services/doblesService';
 import { getAvatarSource } from '../../utils/avatars';
 import { TIPOS_JUEGO } from '../../constants/maestro';
 import { deporteActivo } from '../../utils/deporteActivo';   // NUEVO (07)
+import { FiltroUbicacion, coincideCancha } from '../../components/FiltroUbicacion';
 
 const HORAS = [
   '07:00', '08:00', '09:00', '10:00', '11:00', '12:00',
@@ -59,11 +60,9 @@ const DAYS = getNextDays(14);
 function CanchaModal({ visible, onClose, onSelect, courts, loadingCanchas }) {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
+  const [ubicacion, setUbicacion] = useState(null);   // departamento elegido (null = todos)
 
-  const filtered = courts.filter(c => {
-    const nombreCancha = c.name ?? c.nombre ?? '';
-    return nombreCancha.toLowerCase().includes(search.toLowerCase());
-  });
+  const filtered = courts.filter(c => coincideCancha(c, ubicacion, search));
 
   return (
     <Modal visible={visible} animationType="slide">
@@ -86,6 +85,8 @@ function CanchaModal({ visible, onClose, onSelect, courts, loadingCanchas }) {
             underlineColorAndroid="transparent"
           />
         </View>
+
+        <FiltroUbicacion canchas={courts} valor={ubicacion} onChange={setUbicacion} />
 
         {loadingCanchas ? (
           <ActivityIndicator size="large" color={colors.accent} style={{ marginTop: 40 }} />

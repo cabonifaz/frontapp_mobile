@@ -280,6 +280,7 @@ export function ProfileScreen({ navigation }) {
                 apellidos:          misDatos?.apellidos ?? null,
                 telefono:           misDatos?.telefono ?? null,
                 fechaNacimiento:    misDatos?.fecha_nacimiento ?? null,
+                genero:             misDatos?.genero ?? null,   // APP-AVO-063
               });
             }
 

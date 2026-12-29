@@ -102,6 +102,32 @@ function DropdownField({ label, value, options, onSelect, flex }) {
   );
 }
 
+// APP-AVO-063: género obligatorio, solo Hombre / Mujer
+const GENEROS_CODIGOS = [
+  { codigo: 'GENERO_MASCULINO', clave: 'registro.opciones.masculino' },
+  { codigo: 'GENERO_FEMENINO',  clave: 'registro.opciones.femenino' },
+];
+
+function GeneroSelector({ selected, onSelect }) {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.manoRow}>
+      {GENEROS_CODIGOS.map(({ codigo, clave }) => (
+        <TouchableOpacity
+          key={codigo}
+          style={[styles.manoChip, selected === codigo && styles.manoChipSel]}
+          onPress={() => onSelect(codigo)}
+          activeOpacity={0.8}
+        >
+          <Text style={[styles.manoChipText, selected === codigo && styles.manoChipTextSel]}>
+            {t(clave)}
+          </Text>
+        </TouchableOpacity>
+      ))}
+    </View>
+  );
+}
+
 // NUEVO (036): selector de mano dominante (Diestro / Zurdo / Ambidiestro)
 function ManoDominanteSelector({ selected, onSelect }) {
   const { t } = useTranslation();
@@ -147,6 +173,7 @@ export function EditProfileScreen({ navigation, route }) {
   const [fotoCambiada, setFotoCambiada] = useState(false);   // CORREGIDO: solo se sube si eligió una foto nueva
   const [saving,      setSaving]      = useState(false);
   const [mano,        setMano]        = useState(initial.manoDominante ?? null);   // NUEVO (036)
+  const [genero,      setGenero]      = useState(initial.genero ?? null);          // APP-AVO-063
 
   async function pickImage() {
     // NUEVO (07): tomar la foto con la cámara o elegirla de la galería
@@ -158,6 +185,10 @@ export function EditProfileScreen({ navigation, route }) {
     // NUEVO: validaciones antes de enviar
     if (!nombre.trim() || !apellidos.trim()) {
       Alert.alert(t('comun.error'), t('editarPerfil.errorNombre'));
+      return;
+    }
+    if (!genero) {   // APP-AVO-063: el género es obligatorio
+      Alert.alert(t('comun.error'), t('registro.errores.generoMensaje'));
       return;
     }
     const algunaFecha = dia || mes || año;
@@ -189,6 +220,10 @@ export function EditProfileScreen({ navigation, route }) {
         const url = await uploadImage(avatarUri, cropParams);
         await usuarioService.actualizarFoto(url);
         setAvatarUri(url);
+      }
+      // APP-AVO-063: género (solo si cambió)
+      if (genero && genero !== (initial.genero ?? null)) {
+        await usuarioService.actualizarGenero(genero);
       }
       // NUEVO (036): mano dominante
       if (mano && mano !== (initial.manoDominante ?? null)) {
@@ -303,6 +338,10 @@ export function EditProfileScreen({ navigation, route }) {
               </View>
             </View>
           </View>
+
+          {/* APP-AVO-063: Género (obligatorio) */}
+          <Text style={styles.sectionTitle}>{t('registro.genero')}</Text>
+          <GeneroSelector selected={genero} onSelect={setGenero} />
 
           {/* Fecha de nacimiento */}
           <Text style={styles.fieldLabel}>{t('editarPerfil.fechaNacimiento')}</Text>

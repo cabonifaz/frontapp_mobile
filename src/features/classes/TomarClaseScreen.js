@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { colors } from '../../constants';
 import { maestroService } from '../../services/maestroService';
 import { resumenHorario, MAX_HORAS_CLASE } from './horasClase';
+import { FiltroUbicacion, coincideCancha } from '../../components/FiltroUbicacion';
 
 const HORAS = [
   '07:00', '08:00', '09:00', '10:00', '11:00', '12:00',
@@ -56,6 +57,7 @@ function siguienteSeleccion(actual, h) {
 function CanchaModal({ visible, onClose, onSelect }) {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
+  const [ubicacion, setUbicacion] = useState(null);   // departamento elegido (null = todos)
   const [canchas, setCanchas] = useState([]);
   const [loadingCanchas, setLoadingCanchas] = useState(true);
 
@@ -68,9 +70,7 @@ function CanchaModal({ visible, onClose, onSelect }) {
       .finally(() => setLoadingCanchas(false));
   }, [visible]);
 
-  const filtered = canchas.filter(c =>
-    (c.nombre ?? c.name ?? '').toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = canchas.filter(c => coincideCancha(c, ubicacion, search));
 
   return (
     <Modal visible={visible} animationType="slide">
@@ -92,6 +92,7 @@ function CanchaModal({ visible, onClose, onSelect }) {
             underlineColorAndroid="transparent"
           />
         </View>
+        <FiltroUbicacion canchas={canchas} valor={ubicacion} onChange={setUbicacion} />
         {loadingCanchas ? (
           <ActivityIndicator size="large" color={colors.accent} style={{ marginTop: 40 }} />
         ) : (

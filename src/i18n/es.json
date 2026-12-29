@@ -121,8 +121,8 @@
     "juegaMas": "Juega partidas y gana más.",
     "empezar": "Empezar a jugar",
     "opciones": {
-      "masculino": "Masculino",
-      "femenino": "Femenino",
+      "masculino": "Hombre",
+      "femenino": "Mujer",
       "noDecir": "Prefiero no decirlo",
       "principiante": "Principiante",
       "intermedio": "Intermedio",
@@ -136,7 +136,7 @@
     "errores": {
       "camposRequeridos": "Campos requeridos",
       "completaCampos": "Completa todos los campos obligatorios.",
-      "generoMensaje": "Selecciona una opción de género (puedes elegir \"Prefiero no decirlo\").",
+      "generoMensaje": "Selecciona tu género: Hombre o Mujer.",
       "terminosTitulo": "Términos y condiciones",
       "terminosMensaje": "Debes aceptar los términos y condiciones para continuar.",
       "correoEnUso": "Correo en uso",
@@ -372,6 +372,7 @@
       "buscar": "Buscar cancha",
       "tocaCambiar": "Toca para cambiar",
       "tocaSeleccionar": "Toca para seleccionar una cancha",
+      "todas": "Todas",
       "nombre": "Cancha"
     },
     "amigo": {

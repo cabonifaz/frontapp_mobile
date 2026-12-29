@@ -28,14 +28,31 @@ const NIVEL_JUEGO_MAP = {
   'Elite':        4,
 };
 
-// NUEVO: "Prefiero no decirlo" se envía sin género (NULL): avatar general y
-// solo aparece en el ranking General (no en los filtros Masculino/Femenino).
-const GENERO_OPCIONES = ['Masculino', 'Femenino', 'Prefiero no decirlo'];
+// APP-AVO-063: el género es obligatorio y solo hay dos opciones (Hombre / Mujer).
+const GENERO_OPCIONES = ['Masculino', 'Femenino'];
 const GENERO_MAP = {
-  'Masculino':           GENEROS.MASCULINO,
-  'Femenino':            GENEROS.FEMENINO,
-  'Prefiero no decirlo': null,
+  'Masculino': GENEROS.MASCULINO,
+  'Femenino':  GENEROS.FEMENINO,
 };
+
+// APP-AVO-062: la fecha de nacimiento reemplaza a la edad (la edad se calcula desde la fecha).
+const DIAS = Array.from({ length: 31 }, (_, i) => String(i + 1));
+const ANIO_ACTUAL = new Date().getFullYear();
+const ANIOS = Array.from({ length: EDAD_MAX - EDAD_MIN + 1 }, (_, i) => String(ANIO_ACTUAL - EDAD_MIN - i));
+
+// día / mes (nombre) / año -> { fecha: 'AAAA-MM-DD', edad }, o null si esa fecha no existe
+function armarFecha(dia, mes, anio, meses) {
+  const m = (Array.isArray(meses) ? meses.indexOf(mes) : -1) + 1;
+  if (!dia || !anio || m < 1) return null;
+  const d = Number(dia);
+  const y = Number(anio);
+  const f = new Date(y, m - 1, d);
+  if (f.getFullYear() !== y || f.getMonth() !== m - 1 || f.getDate() !== d) return null;   // ej. 31 de febrero
+  const hoy = new Date();
+  let edad = hoy.getFullYear() - y;
+  if (hoy.getMonth() < m - 1 || (hoy.getMonth() === m - 1 && hoy.getDate() < d)) edad -= 1;
+  return { fecha: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, edad };
+}
 
 const DEPORTE_MAP     = { 'fronton': DEPORTES.FRONTON, 'tenis': DEPORTES.TENIS, 'padel': DEPORTES.PADEL };
 const PARTIDOS_MAP    = { '0': 0, '1': 1, '2 o más': 2 };
@@ -46,7 +63,6 @@ const NIVEL_FISICO_MAP = { 'Bajo': 1, 'Normal': 2, 'Bueno': 3 };
 const CLAVE_OPCION = {
   'Masculino':           'registro.opciones.masculino',
   'Femenino':            'registro.opciones.femenino',
-  'Prefiero no decirlo': 'registro.opciones.noDecir',
   'Principiante':        'registro.opciones.principiante',
   'Intermedio':          'registro.opciones.intermedio',
   'Avanzado':            'registro.opciones.avanzado',
@@ -208,10 +224,10 @@ function CheckboxRow({ label, checked, onToggle }) {
 // --- Step 1: Información básica ---
 function Step1({ data, setData, onNext, loading, completar }) {
   const { t } = useTranslation();
-  // NUEVO: solo mayores de edad (18 a 90 años)
-  const edades = Array.from({ length: EDAD_MAX - EDAD_MIN + 1 }, (_, i) => String(i + EDAD_MIN));
+  const MESES = t('fechas.meses', { returnObjects: true });
   // NUEVO: al completar el registro de una cuenta de Google / Facebook no se piden correo ni contraseña
-  const canContinue = data.terminos && data.nombre && data.apellido && data.genero && data.edad
+  const canContinue = data.terminos && data.nombre && data.apellido && data.genero
+    && data.dia && data.mes && data.anio
     && (completar || (data.correo && data.contrasena));
 
   return (
@@ -237,22 +253,26 @@ function Step1({ data, setData, onNext, loading, completar }) {
         placeholder="Varillas"
       />
 
+      <DropdownField
+        label={t('registro.genero')}
+        value={data.genero}
+        options={GENERO_OPCIONES}
+        onSelect={(v) => setData({ ...data, genero: v })}
+      />
+
+      <Text style={styles.fieldLabel}>{t('editarPerfil.fechaNacimiento')}</Text>
       <View style={styles.halfRow}>
-        <View style={{ flex: 1.3, marginRight: 8 }}>
-          <DropdownField
-            label={t('registro.genero')}
-            value={data.genero}
-            options={GENERO_OPCIONES}
-            onSelect={(v) => setData({ ...data, genero: v })}
-          />
+        <View style={{ flex: 1, marginRight: 6 }}>
+          <DropdownField label={t('editarPerfil.dia')} value={data.dia} options={DIAS}
+            onSelect={(v) => setData({ ...data, dia: v })} />
         </View>
-        <View style={{ flex: 1, marginLeft: 8 }}>
-          <DropdownField
-            label={t('registro.edad')}
-            value={data.edad}
-            options={edades}
-            onSelect={(v) => setData({ ...data, edad: v })}
-          />
+        <View style={{ flex: 2, marginHorizontal: 6 }}>
+          <DropdownField label={t('editarPerfil.mes')} value={data.mes} options={Array.isArray(MESES) ? MESES : []}
+            onSelect={(v) => setData({ ...data, mes: v })} />
+        </View>
+        <View style={{ flex: 1.4, marginLeft: 6 }}>
+          <DropdownField label={t('editarPerfil.anio')} value={data.anio} options={ANIOS}
+            onSelect={(v) => setData({ ...data, anio: v })} />
         </View>
       </View>
       <Text style={styles.edadHint}>{t('registro.edadHint', { edad: EDAD_MIN })}</Text>
@@ -585,6 +605,7 @@ const STEP_TITLES = ['registro.pasos.registro', 'registro.pasos.deporte', 'regis
 
 export function RegisterScreen({ navigation, route }) {
   const { t } = useTranslation();   // NUEVO: idiomas
+  const MESES = t('fechas.meses', { returnObjects: true });   // nombres de los meses de la fecha de nacimiento
   const insets = useSafeAreaInsets();
   // NUEVO: cuenta creada con Google / Facebook que aún no hizo el cuestionario.
   // Ya tiene sesión: se piden sus datos, deporte, nivel, mano y foto, sin correo ni contraseña.
@@ -597,7 +618,7 @@ export function RegisterScreen({ navigation, route }) {
   const [fotoUri,       setFotoUri]       = useState(null);
   const [fotoCropParams, setFotoCropParams] = useState(null);
   const [data, setData] = useState({
-    nombre: '', apellido: '', genero: '', edad: '',
+    nombre: '', apellido: '', genero: '', dia: '', mes: '', anio: '',
     correo: '', celular: '', contrasena: '',
     terminos: false,
     deporte: '',
@@ -612,12 +633,17 @@ export function RegisterScreen({ navigation, route }) {
       .then(d => {
         if (!d) return;
         setMisDatos(d);
+        // Si la cuenta ya tiene fecha de nacimiento ('AAAA-MM-DD'), se precarga
+        const [fy, fm, fd] = String(d.fecha_nacimiento ?? '').slice(0, 10).split('-');
         setData(prev => ({
           ...prev,
           nombre:   prev.nombre   || d.nombre    || '',
           apellido: prev.apellido || d.apellidos || '',
           correo:   d.correo || prev.correo,
           celular:  prev.celular  || d.telefono  || '',
+          dia:      prev.dia  || (fd ? String(Number(fd)) : ''),
+          mes:      prev.mes  || (fm && Array.isArray(MESES) ? (MESES[Number(fm) - 1] ?? '') : ''),
+          anio:     prev.anio || (fy ?? ''),
         }));
       })
       .catch(() => {});
@@ -634,14 +660,18 @@ export function RegisterScreen({ navigation, route }) {
       Alert.alert(t('registro.errores.camposRequeridos'), t('registro.errores.completaCampos'));
       return;
     }
-    // NUEVO: género y edad obligatorios; edad mínima 18
+    // APP-AVO-062 / 063: género y fecha de nacimiento obligatorios; mínimo 18 años
     if (!data.genero) {
       Alert.alert(t('registro.genero'), t('registro.errores.generoMensaje'));
       return;
     }
-    const edadNum = parseInt(data.edad, 10);
-    if (!edadNum || edadNum < EDAD_MIN) {
-      Alert.alert(t('registro.edad'), t('registro.edadHint', { edad: EDAD_MIN }));
+    const nac = armarFecha(data.dia, data.mes, data.anio, MESES);
+    if (!nac) {
+      Alert.alert(t('editarPerfil.fechaNacimiento'), t('editarPerfil.errorFechaInvalida'));
+      return;
+    }
+    if (nac.edad < EDAD_MIN || nac.edad > EDAD_MAX) {
+      Alert.alert(t('editarPerfil.fechaNacimiento'), t('registro.edadHint', { edad: EDAD_MIN }));
       return;
     }
     if (!data.terminos) {
@@ -675,7 +705,12 @@ export function RegisterScreen({ navigation, route }) {
   async function handleFinish() {
     try {
       setLoading(true);
-      const idGenero = GENERO_MAP[data.genero] ?? null;   // null = "Prefiero no decirlo"
+      const idGenero = GENERO_MAP[data.genero];
+      const nac = armarFecha(data.dia, data.mes, data.anio, MESES);   // { fecha, edad }
+      if (!nac || !idGenero) {
+        Alert.alert(t('registro.errores.camposRequeridos'), t('registro.errores.completaCampos'));
+        return;
+      }
 
       // NUEVO: cuenta de Google / Facebook → solo se actualizan sus datos (ya tiene sesión)
       if (completar) {
@@ -684,7 +719,7 @@ export function RegisterScreen({ navigation, route }) {
             nombre:          data.nombre.trim(),
             apellidos:       data.apellido.trim(),
             telefono:        data.celular,
-            fechaNacimiento: misDatos?.fecha_nacimiento ?? null,
+            fechaNacimiento: nac.fecha,
             sobreMi:         misDatos?.sobre_mi ?? null,
           });
         } catch (e) {
@@ -714,6 +749,20 @@ export function RegisterScreen({ navigation, route }) {
           Alert.alert(t('registro.errores.iniciarSesion'), e.message);
           return;
         }
+
+        // APP-AVO-062: guarda la fecha de nacimiento en el perfil (la cuenta ya existe,
+        // por eso un fallo aquí no detiene el registro; se puede completar en Editar perfil)
+        try {
+          await usuarioService.actualizarPerfil({
+            nombre:          data.nombre.trim(),
+            apellidos:       data.apellido.trim(),
+            telefono:        data.celular,
+            fechaNacimiento: nac.fecha,
+            sobreMi:         null,
+          });
+        } catch (e) {
+          console.log('No se pudo guardar la fecha de nacimiento:', e?.message);
+        }
       }
 
       // 3. Subir foto de perfil a Cloudinary si existe una seleccionada
@@ -736,7 +785,7 @@ export function RegisterScreen({ navigation, route }) {
           nivelJuego:         NIVEL_JUEGO_MAP[data.nivel] ?? 1,
           partidosSemanales:  PARTIDOS_MAP[data.partidos_semana] ?? 0,
           leccionesSemanales: PARTIDOS_MAP[data.lecciones] ?? 0,
-          edad:               parseInt(data.edad, 10),
+          edad:               nac.edad,
           idGenero,
         });
         nivelCalculado = resultado.nivelCalculado ?? 1;

@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
 import { colors } from '../../constants';
+import { FiltroUbicacion, coincideCancha } from '../../components/FiltroUbicacion';
 import { MATCH_TYPES } from '../../data/buscarPartidoData';
 import { maestroService } from '../../services/maestroService';
 import { partidoService } from '../../services/partidoService';
@@ -120,6 +121,7 @@ function PlayerCard({ player, onPress, onRetarPress, yaRetado }) {
 function CanchaModal({ visible, onClose, onAdd }) {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
+  const [ubicacion, setUbicacion] = useState(null);   // departamento elegido (null = todos)
   const [canchas, setCanchas] = useState([]);
   useEffect(() => {
     if (!visible) return;
@@ -129,7 +131,7 @@ function CanchaModal({ visible, onClose, onAdd }) {
       }))))
       .catch(() => setCanchas([]));
   }, [visible]);
-  const filtered = canchas.filter(c => String(c.name).toLowerCase().includes(search.toLowerCase()));
+  const filtered = canchas.filter(c => coincideCancha(c, ubicacion, search));
   return (
     <Modal visible={visible} animationType="slide">
       <SafeAreaView style={styles.modalSafe}>
@@ -143,10 +145,17 @@ function CanchaModal({ visible, onClose, onAdd }) {
           <Ionicons name="search" size={18} color={colors.dark} />
           <TextInput style={styles.modalSearchInput} placeholder={t('buscar.buscarCancha')} placeholderTextColor="#9E9E9E" value={search} onChangeText={setSearch} />
         </View>
+        <FiltroUbicacion canchas={canchas} valor={ubicacion} onChange={setUbicacion} />
         <ScrollView style={styles.modalScroll}>
           {filtered.map(c => (
             <TouchableOpacity key={c.id} style={styles.courtCard} onPress={() => onAdd(c.name)}>
-              <Image source={{ uri: c.uri }} style={styles.courtImg} />
+              {c.uri ? (
+                <Image source={{ uri: c.uri }} style={styles.courtImg} />
+              ) : (
+                <View style={[styles.courtImg, { backgroundColor: '#E0E0E0', alignItems: 'center', justifyContent: 'center' }]}>
+                  <Ionicons name="image-outline" size={28} color={colors.textSecondary} />
+                </View>
+              )}
               <View style={styles.courtInfo}>
                 <Text style={styles.courtName}>{c.name}</Text>
                 <View style={styles.courtAddressRow}>

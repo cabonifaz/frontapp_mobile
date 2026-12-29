@@ -136,7 +136,7 @@
     "errores": {
       "camposRequeridos": "Required fields",
       "completaCampos": "Fill in all the required fields.",
-      "generoMensaje": "Select a gender option (you can choose \"Prefer not to say\").",
+      "generoMensaje": "Select your gender: Male or Female.",
       "terminosTitulo": "Terms and conditions",
       "terminosMensaje": "You must accept the terms and conditions to continue.",
       "correoEnUso": "Email in use",
@@ -372,6 +372,7 @@
       "buscar": "Search court",
       "tocaCambiar": "Tap to change",
       "tocaSeleccionar": "Tap to choose a court",
+      "todas": "All",
       "nombre": "Court"
     },
     "amigo": {

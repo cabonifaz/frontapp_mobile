@@ -68,6 +68,11 @@ export const usuarioService = {
     });
   },
 
+  // APP-AVO-063: codigo = 'GENERO_MASCULINO' | 'GENERO_FEMENINO'
+  async actualizarGenero(codigo) {
+    return api.put('/api/Usuario/genero', { codigo });
+  },
+
   // NUEVO (APP-AVO-036): codigo = 'MANO_DIESTRO' | 'MANO_ZURDO' | 'MANO_AMBIDIESTRO'
   async actualizarManoDominante(codigo) {
     return api.put('/api/Usuario/mano-dominante', { codigo });
