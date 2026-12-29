@@ -68,6 +68,11 @@ export const usuarioService = {
     });
   },
 
+  // APP-AVO-065 / 075: club y deportes que practica un jugador → { club, deportes: 'DEPORTE_FRONTON,...' }
+  async clubDeportes(idUsuario) {
+    return api.get(`/api/Usuario/club-deportes/${idUsuario}`);
+  },
+
   // APP-AVO-065: club del que es socio (opcional). idClub = null → ninguno
   async actualizarClub(idClub) {
     return api.put('/api/Usuario/club', { id_club: idClub ?? null });

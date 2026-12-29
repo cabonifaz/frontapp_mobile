@@ -403,7 +403,7 @@ function Step2({ data, setData, onNext, onBack }) {
         {deportes.map((d) => (
           <TouchableOpacity
             key={d.id}
-            style={[styles.sportCard, seleccionados.includes(d.id) && styles.sportCardSelected, d.proximamente && { opacity: 0.8 }]}
+            style={[styles.sportCard, seleccionados.includes(d.id) && styles.sportCardSelected]}
             onPress={() => alternarDeporte(d.id)}
             activeOpacity={0.8}
           >

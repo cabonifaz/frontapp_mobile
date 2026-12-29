@@ -59,7 +59,8 @@ export function FiltroUbicacion({ canchas, valor, onChange }) {
 }
 
 const styles = StyleSheet.create({
-  fila: { flexGrow: 0, marginBottom: 8 },
+  // Altura fija: sin ella, en Android la fila de botones quedaba más baja que los botones y se veían cortados
+  fila: { flexGrow: 0, flexShrink: 0, height: 48, marginBottom: 8 },
   contenido: { paddingHorizontal: 16, alignItems: 'center' },
   chip: {
     paddingHorizontal: 14,

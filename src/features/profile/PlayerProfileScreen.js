@@ -9,6 +9,14 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { colors } from '../../constants';
 import { rankingService } from '../../services/rankingService';
+import { usuarioService } from '../../services/usuarioService';
+
+// Nombre (traducido) de cada deporte, para la lista de deportes que practica el jugador
+const CLAVE_DEPORTE = {
+  DEPORTE_FRONTON: 'deportes.fronton',
+  DEPORTE_TENIS:   'deportes.tenis',
+  DEPORTE_PADEL:   'deportes.padel',
+};
 import { amistadService } from '../../services/amistadService';
 import { seguimientoService } from '../../services/seguimientoService';   // NUEVO (037)
 import { resultadoService } from '../../services/resultadoService';       // NUEVO (039)
@@ -102,6 +110,13 @@ function DetallesTab({ p }) {
   return (
     <View style={styles.tabContent}>
       <StatRow mci icon="tennis" label={t('perfil.deporteFavorito')} value={p.deporte ?? t('deportes.fronton')} />
+      {/* APP-AVO-075: deportes que practica */}
+      {p.deportesLista?.length ? (
+        <StatRow mci icon="tennis" label={t('perfil.deportesPractica')}
+          value={p.deportesLista.map(c => (CLAVE_DEPORTE[c] ? t(CLAVE_DEPORTE[c]) : c)).join(', ')} />
+      ) : null}
+      {/* APP-AVO-065: club al que pertenece */}
+      {p.club ? <StatRow icon="business-outline" label={t('perfil.club')} value={p.club} /> : null}
       {/* NUEVO (036): mano dominante */}
       <StatRow icon="hand-left-outline" label={t('mano.titulo')}
         value={p.manoDominante ? t(`mano.${p.manoDominante}`) : t('mano.sinDefinir')} />
@@ -343,7 +358,18 @@ export function PlayerProfileScreen({ navigation, route }) {
       .finally(() => setLoading(false));
   }, []);
 
-  const p = profile ?? {};
+  // APP-AVO-065 / 075: club y deportes que practica (se cargan aparte)
+  const [extra, setExtra] = useState(null);
+  useEffect(() => {
+    if (!idUsuario) return;
+    usuarioService.clubDeportes(idUsuario).then(setExtra).catch(() => {});
+  }, [idUsuario]);
+
+  const p = {
+    ...(profile ?? {}),
+    club: extra?.club ?? null,
+    deportesLista: extra?.deportes ? String(extra.deportes).split(',') : [],
+  };
   const nombreVisible = p.nombre ?? t('perfil.jugador');
   const firstName = String(nombreVisible).split(' ')[0];
 

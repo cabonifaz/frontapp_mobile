@@ -10,6 +10,14 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { colors } from '../../constants';
 import { usuarioService } from '../../services/usuarioService';
+import { authService } from '../../services/authService';
+
+// Nombre (traducido) de cada deporte, para la lista de deportes que practica el jugador
+const CLAVE_DEPORTE = {
+  DEPORTE_FRONTON: 'deportes.fronton',
+  DEPORTE_TENIS:   'deportes.tenis',
+  DEPORTE_PADEL:   'deportes.padel',
+};
 import { resultadoService } from '../../services/resultadoService';
 import { amistadService } from '../../services/amistadService'; // NUEVO
 
@@ -192,6 +200,13 @@ function DetallesTab({ p }) {
   return (
     <View style={styles.tabContent}>
       <StatRow mci icon="tennis" label={t('perfil.deporteFavorito')} value={p.deporte ?? t('deportes.fronton')} />
+      {/* APP-AVO-075: deportes que practico */}
+      {p.deportesLista?.length ? (
+        <StatRow mci icon="tennis" label={t('perfil.deportesPractica')}
+          value={p.deportesLista.map(c => (CLAVE_DEPORTE[c] ? t(CLAVE_DEPORTE[c]) : c)).join(', ')} />
+      ) : null}
+      {/* APP-AVO-065: club al que pertenezco */}
+      {p.club ? <StatRow icon="business-outline" label={t('perfil.club')} value={p.club} /> : null}
       {/* NUEVO (036): mano dominante */}
       <StatRow icon="hand-left-outline" label={t('mano.titulo')}
         value={p.manoDominante ? t(`mano.${p.manoDominante}`) : t('mano.sinDefinir')} />
@@ -242,11 +257,13 @@ export function ProfileScreen({ navigation }) {
         setLoadingRes(true);
 
         try {
-          const [resPerfil, resResultados, resSolicitudes, misDatos] = await Promise.all([
+          const [resPerfil, resResultados, resSolicitudes, misDatos, extra] = await Promise.all([
             usuarioService.perfil().catch(() => null),
             resultadoService.listar().catch(() => []),
             amistadService.solicitudesRecibidas().catch(() => []), // NUEVO
             usuarioService.misDatos().catch(() => null),           // NUEVO: datos de Editar perfil
+            // APP-AVO-065 / 075: club y deportes que practico
+            authService.getUserId().then(id => (id ? usuarioService.clubDeportes(id) : null)).catch(() => null),
           ]);
 
           if (isMounted) {
@@ -283,6 +300,7 @@ export function ProfileScreen({ navigation }) {
                 genero:             misDatos?.genero ?? null,   // APP-AVO-063
                 idClub:             misDatos?.id_club ?? null,  // APP-AVO-065
                 club:               misDatos?.club ?? null,
+                deportesLista:      extra?.deportes ? String(extra.deportes).split(',') : [],
               });
             }
 
