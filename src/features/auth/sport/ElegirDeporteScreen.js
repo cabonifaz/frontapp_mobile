@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { RankedLogo, RANKED_LIME } from '../../../components/common/RankedLogo';
 import api from '../../../services/api';
 import { authService } from '../../../services/authService';
+import { usuarioService } from '../../../services/usuarioService';
 import { DEPORTES } from '../../../constants/maestro';
 import { guardarDeporteActivo, deporteActivo } from '../../../utils/deporteActivo';
 import { MundoDeporte, MUNDOS, MUNDO_DEFECTO } from './MundoDeporte';
@@ -60,7 +61,11 @@ export function ElegirDeporteScreen({ navigation, route }) {
           navigation.replace('Register', { completar: true });
           return;
         }
-        setDeportes(Array.isArray(res) && res.length ? res : RESPALDO);
+        // APP-AVO-076: solo los deportes que el usuario eligió (el servidor ya los trae con el último
+        // usado primero, APP-AVO-077). Si aún no eligió ninguno, se muestran todos.
+        const lista = Array.isArray(res) ? res : [];
+        const elegidos = lista.filter(x => Number(x.elegido) === 1);
+        setDeportes(elegidos.length ? elegidos : (lista.length ? lista : RESPALDO));
       })
       .catch(() => setDeportes(RESPALDO))
       .finally(() => setCargando(false));
@@ -96,6 +101,7 @@ export function ElegirDeporteScreen({ navigation, route }) {
     if (!d || !habilitado || entrando) return;
     setEntrando(true);
     await guardarDeporteActivo(d.id_deporte, nombre(d));
+    usuarioService.marcarDeporteUso(d.id_deporte).catch(() => {});   // APP-AVO-077: queda primero la próxima vez
     // "Entrar al mundo": la cancha se acerca y se desvanece
     Animated.timing(zoom, { toValue: 1, duration: 650, easing: Easing.in(Easing.cubic), useNativeDriver: true })
       .start(() => navigation.reset({ index: 0, routes: [{ name: 'MainTabs' }] }));

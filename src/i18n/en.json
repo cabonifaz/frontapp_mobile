@@ -96,8 +96,9 @@
     "siguiente": "Next",
     "atras": "Back",
     "confirmar": "Confirm",
-    "deporteTitulo": "Choose a sport to get started",
-    "deporteSubtitulo": "You can add more sports later.",
+    "deporteTitulo": "Which sports do you play?",
+    "deporteSubtitulo": "Choose up to 3 sports. You can change them later in Edit profile.",
+    "deporteDisponible": "Choose at least one sport that is already available (for now, Fronton).",
     "proximamente": "Coming soon",
     "nivelTitulo": "Find your level",
     "nivelSubtitulo": "With this information we can estimate your level and match you with similar players.",
@@ -300,7 +301,10 @@
     "errorGuardar": "Your changes could not be saved. Please try again.",
     "errorNombre": "Enter your first and last name.",
     "errorFechaIncompleta": "Complete the day, month and year of your date of birth.",
-    "errorFechaInvalida": "That date of birth does not exist."
+    "errorFechaInvalida": "That date of birth does not exist.",
+    "deportes": "Sports I play",
+    "deportesHint": "Choose up to 3. You will only see those sports when you enter.",
+    "deportesMinimo": "Keep at least one sport selected."
   },
   "estados": {
     "pendiente": "Pending",

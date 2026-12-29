@@ -68,6 +68,16 @@ export const usuarioService = {
     });
   },
 
+  // APP-AVO-075: guarda los deportes que practica (entre 1 y 3). ids = [17, 19]
+  async guardarDeportes(ids) {
+    return api.put('/api/Usuario/deportes', { ids });
+  },
+
+  // APP-AVO-077: registra la entrada a un deporte para mostrarlo primero la próxima vez
+  async marcarDeporteUso(idDeporte) {
+    return api.put('/api/Usuario/deporte-uso', { id_deporte: idDeporte });
+  },
+
   // APP-AVO-063: codigo = 'GENERO_MASCULINO' | 'GENERO_FEMENINO'
   async actualizarGenero(codigo) {
     return api.put('/api/Usuario/genero', { codigo });

@@ -352,8 +352,25 @@ function Step1({ data, setData, onNext, loading, completar }) {
 
 // --- Step 2: Selecciona un deporte ---
 
+// APP-AVO-075: se pueden elegir hasta 3 deportes. Los que aún no están habilitados se pueden
+// marcar como "próximamente", pero al menos uno tiene que estar disponible (ahí se crea el perfil).
+const MAX_DEPORTES = 3;
+const DEPORTES_PROXIMAMENTE = ['tenis', 'padel'];
+
 function Step2({ data, setData, onNext, onBack }) {
   const { t } = useTranslation();
+
+  function alternarDeporte(id) {
+    const actuales = data.deportes ?? [];
+    let nuevos;
+    if (actuales.includes(id)) nuevos = actuales.filter(x => x !== id);
+    else if (actuales.length >= MAX_DEPORTES) return;
+    else nuevos = [...actuales, id];
+    // el deporte "principal" (el del cuestionario de nivel) es el primero disponible
+    const principal = nuevos.find(x => !DEPORTES_PROXIMAMENTE.includes(x)) ?? '';
+    setData({ ...data, deportes: nuevos, deporte: principal });
+  }
+  const seleccionados = data.deportes ?? [];
   const deportes = [
     {
       id: 'fronton',
@@ -383,9 +400,9 @@ function Step2({ data, setData, onNext, onBack }) {
         {deportes.map((d) => (
           <TouchableOpacity
             key={d.id}
-            style={[styles.sportCard, data.deporte === d.id && styles.sportCardSelected, d.proximamente && { opacity: 0.5 }]}
-            onPress={() => !d.proximamente && setData({ ...data, deporte: d.id })}
-            activeOpacity={d.proximamente ? 1 : 0.8}
+            style={[styles.sportCard, seleccionados.includes(d.id) && styles.sportCardSelected, d.proximamente && { opacity: 0.8 }]}
+            onPress={() => alternarDeporte(d.id)}
+            activeOpacity={0.8}
           >
             <ImageBackground
               source={{ uri: d.uri }}
@@ -398,7 +415,7 @@ function Step2({ data, setData, onNext, onBack }) {
                   <Text style={styles.proximamenteText}>{t('registro.proximamente')}</Text>
                 </View>
               )}
-              {data.deporte === d.id && (
+              {seleccionados.includes(d.id) && (
                 <View style={styles.sportCheck}>
                   <Text style={{ color: colors.white, fontWeight: 'bold' }}>✓</Text>
                 </View>
@@ -408,6 +425,10 @@ function Step2({ data, setData, onNext, onBack }) {
           </TouchableOpacity>
         ))}
       </View>
+
+      {seleccionados.length > 0 && !data.deporte && (
+        <Text style={styles.edadHint}>{t('registro.deporteDisponible')}</Text>
+      )}
 
       <View style={styles.navRow}>
         <View style={{ flex: 1, marginRight: 8 }}>
@@ -621,7 +642,7 @@ export function RegisterScreen({ navigation, route }) {
     nombre: '', apellido: '', genero: '', dia: '', mes: '', anio: '',
     correo: '', celular: '', contrasena: '',
     terminos: false,
-    deporte: '',
+    deporte: '', deportes: [],
     nivel: '', partidos_semana: '', lecciones: '', nivel_fisico: '', mano: '',
     es_profesor: false, logros: '',
   });
@@ -773,6 +794,14 @@ export function RegisterScreen({ navigation, route }) {
         } catch (e) {
           console.log('No se pudo subir la foto de perfil:', e.message);
         }
+      }
+
+      // APP-AVO-075: guarda los deportes elegidos (si falla no detiene el registro: sin elección
+      // se muestran todos los deportes al entrar)
+      try {
+        await usuarioService.guardarDeportes((data.deportes ?? []).map(d => DEPORTE_MAP[d]).filter(Boolean));
+      } catch (e) {
+        console.log('No se pudieron guardar los deportes elegidos:', e?.message);
       }
 
       // 4. Enviar cuestionario

@@ -96,8 +96,9 @@
     "siguiente": "Siguiente",
     "atras": "Atrás",
     "confirmar": "Confirmar",
-    "deporteTitulo": "Selecciona un deporte para empezar",
-    "deporteSubtitulo": "Luego podrás seleccionar más deportes para jugar.",
+    "deporteTitulo": "¿Qué deportes practicas?",
+    "deporteSubtitulo": "Elige hasta 3 deportes. Puedes cambiarlos luego en Editar perfil.",
+    "deporteDisponible": "Elige al menos un deporte que ya esté disponible (por ahora, Frontón).",
     "proximamente": "Próximamente",
     "nivelTitulo": "Determina tu nivel",
     "nivelSubtitulo": "Con esta información, podremos determinar tu nivel de juego y emparejarte con jugadores similares.",
@@ -300,7 +301,10 @@
     "errorGuardar": "No se pudieron guardar los cambios. Intenta de nuevo.",
     "errorNombre": "Ingresa tu nombre y apellidos.",
     "errorFechaIncompleta": "Completa el día, mes y año de tu fecha de nacimiento.",
-    "errorFechaInvalida": "Esa fecha de nacimiento no existe."
+    "errorFechaInvalida": "Esa fecha de nacimiento no existe.",
+    "deportes": "Deportes que practico",
+    "deportesHint": "Elige hasta 3. Solo verás esos deportes al entrar.",
+    "deportesMinimo": "Deja al menos un deporte elegido."
   },
   "estados": {
     "pendiente": "Pendiente",

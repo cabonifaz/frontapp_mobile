@@ -13,6 +13,7 @@ import { colors } from '../../constants';
 import { PrimaryButton } from '../../components/common';
 import { CircularCropModal } from '../../components/CircularCropModal';
 import { usuarioService } from '../../services/usuarioService';
+import api from '../../services/api';
 import { uploadImage } from '../../services/imagenService';
 import { MANOS_DOMINANTES } from '../../constants/maestro';   // NUEVO (036)
 import { getAvatarSource } from '../../utils/avatars';
@@ -175,6 +176,30 @@ export function EditProfileScreen({ navigation, route }) {
   const [mano,        setMano]        = useState(initial.manoDominante ?? null);   // NUEVO (036)
   const [genero,      setGenero]      = useState(initial.genero ?? null);          // APP-AVO-063
 
+  // APP-AVO-075: deportes que practica (hasta 3). Se cargan con los deportes que ya eligió.
+  const [deportes,     setDeportes]     = useState([]);       // todos los deportes del catálogo
+  const [deportesSel,  setDeportesSel]  = useState([]);       // ids elegidos
+  const [deportesIni,  setDeportesIni]  = useState([]);
+  useEffect(() => {
+    api.get('/api/Usuario/deportes-disponibles')
+      .then(res => {
+        const lista = Array.isArray(res) ? res : [];
+        const ids = lista.filter(x => Number(x.elegido) === 1).map(x => Number(x.id_deporte));
+        setDeportes(lista);
+        setDeportesSel(ids);
+        setDeportesIni(ids);
+      })
+      .catch(() => {});
+  }, []);
+
+  function alternarDeporte(id) {
+    setDeportesSel(actuales => {
+      if (actuales.includes(id)) return actuales.filter(x => x !== id);
+      if (actuales.length >= 3) return actuales;
+      return [...actuales, id];
+    });
+  }
+
   async function pickImage() {
     // NUEVO (07): tomar la foto con la cámara o elegirla de la galería
     const uri = await elegirUnaImagen(t('imagen.tituloPerfil'));
@@ -189,6 +214,10 @@ export function EditProfileScreen({ navigation, route }) {
     }
     if (!genero) {   // APP-AVO-063: el género es obligatorio
       Alert.alert(t('comun.error'), t('registro.errores.generoMensaje'));
+      return;
+    }
+    if (deportes.length && deportesSel.length === 0) {   // APP-AVO-075: al menos un deporte
+      Alert.alert(t('comun.error'), t('editarPerfil.deportesMinimo'));
       return;
     }
     const algunaFecha = dia || mes || año;
@@ -220,6 +249,11 @@ export function EditProfileScreen({ navigation, route }) {
         const url = await uploadImage(avatarUri, cropParams);
         await usuarioService.actualizarFoto(url);
         setAvatarUri(url);
+      }
+      // APP-AVO-075: deportes que practica (solo si cambiaron)
+      const cambiaron = deportesSel.length !== deportesIni.length || deportesSel.some(id => !deportesIni.includes(id));
+      if (deportes.length && cambiaron) {
+        await usuarioService.guardarDeportes(deportesSel);
       }
       // APP-AVO-063: género (solo si cambió)
       if (genero && genero !== (initial.genero ?? null)) {
@@ -342,6 +376,33 @@ export function EditProfileScreen({ navigation, route }) {
           {/* APP-AVO-063: Género (obligatorio) */}
           <Text style={styles.sectionTitle}>{t('registro.genero')}</Text>
           <GeneroSelector selected={genero} onSelect={setGenero} />
+
+          {/* APP-AVO-075: Deportes que practica (hasta 3) */}
+          {deportes.length > 0 && (
+            <>
+              <Text style={styles.sectionTitle}>{t('editarPerfil.deportes')}</Text>
+              <View style={styles.manoRow}>
+                {deportes.map(d => {
+                  const id = Number(d.id_deporte);
+                  const activo = deportesSel.includes(id);
+                  const clave = { DEPORTE_FRONTON: 'deportes.fronton', DEPORTE_TENIS: 'deportes.tenis', DEPORTE_PADEL: 'deportes.padel' }[d.codigo];
+                  return (
+                    <TouchableOpacity
+                      key={id}
+                      style={[styles.manoChip, activo && styles.manoChipSel]}
+                      onPress={() => alternarDeporte(id)}
+                      activeOpacity={0.8}
+                    >
+                      <Text style={[styles.manoChipText, activo && styles.manoChipTextSel]}>
+                        {clave ? t(clave) : d.nombre}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+              <Text style={[styles.fieldLabel, { marginBottom: 16 }]}>{t('editarPerfil.deportesHint')}</Text>
+            </>
+          )}
 
           {/* Fecha de nacimiento */}
           <Text style={styles.fieldLabel}>{t('editarPerfil.fechaNacimiento')}</Text>
