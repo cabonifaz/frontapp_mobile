@@ -13,6 +13,7 @@ import { colors } from '../../constants';
 import { SharedHeader, HEADER_BG } from '../../components/common/SharedHeader';
 import { TABS } from '../../data/partidosData';
 import { partidoService } from '../../services/partidoService';
+import { useMixtos } from '../../utils/useMixtos';
 import { useUsuario } from '../../hooks/useUsuario';
 
 const AVATARES_LOCALES = {
@@ -78,7 +79,7 @@ function tipoDePartido(item) {
   return { clave: 'AMISTOSO', texto: i18n.t('partidos.amistoso') };
 }
 
-function TipoChip({ tipo, numSets }) {
+function TipoChip({ tipo, numSets, mixto }) {
   const { t } = useTranslation();
   if (tipo.clave === 'CLASE') return null;
   const sets = Number(numSets) === 3 ? t('partidos.sets3') : Number(numSets) === 5 ? t('partidos.sets5') : null;
@@ -95,13 +96,13 @@ function TipoChip({ tipo, numSets }) {
     <View style={styles.tipoChip}>
       <Ionicons name={tipo.clave === 'RANKEADO' ? 'ribbon-outline' : tipo.dobles ? 'people-outline' : 'happy-outline'} size={11} color={colors.textSecondary} />
       <Text style={styles.tipoChipText} numberOfLines={1}>
-        {tipo.texto}{sets ? ` · ${sets}` : ''}
+        {tipo.texto}{mixto ? ` · ${t('partidos.mixto')}` : ''}{sets ? ` · ${sets}` : ''}
       </Text>
     </View>
   );
 }
 
-function AppointmentCard({ item, onPress }) {
+function AppointmentCard({ item, onPress, mixto }) {
   const { t } = useTranslation();
   const esClase     = item.categoria_tab === 'CLASE';
   const tipo        = tipoDePartido(item);
@@ -155,7 +156,7 @@ function AppointmentCard({ item, onPress }) {
 
       <View style={styles.cardInfo}>
         {/* NUEVO: tipo de partido */}
-        <TipoChip tipo={tipo} numSets={item.num_sets} />
+        <TipoChip tipo={tipo} numSets={item.num_sets} mixto={mixto} />
 
         {/* Cabecera Info: Nombre + Badge Estado */}
         <View style={styles.cardHeaderInfo}>
@@ -196,7 +197,7 @@ function AppointmentCard({ item, onPress }) {
   );
 }
 
-function Section({ data, onPressItem }) {
+function Section({ data, onPressItem, mixtos }) {
   return (
     <>
       {data.map((section) => (
@@ -206,6 +207,7 @@ function Section({ data, onPressItem }) {
             <AppointmentCard
               key={`${item.categoria_tab}-${item.id_encuentro ?? i}`}
               item={item}
+              mixto={!!mixtos?.has(Number(item.id_partido ?? item.id_encuentro ?? item.id))}
               onPress={onPressItem ? () => onPressItem(item) : null}
             />
           ))}
@@ -222,6 +224,7 @@ export function PartidosScreen({ navigation }) {
   const [rawItems, setRawItems] = useState([]);
   const [userId, setUserId] = useState(null);
   const [loading, setLoading] = useState(true);
+  const mixtos = useMixtos(rawItems.filter(r => r.categoria_tab === 'PARTIDO'));   // dobles con ambos géneros
 
   useEffect(() => {
     SecureStore.getItemAsync('id_usuario').then(id => setUserId(Number(id)));
@@ -306,6 +309,7 @@ export function PartidosScreen({ navigation }) {
             </View>
           ) : (
             <Section
+              mixtos={mixtos}
               data={currentData}
               onPressItem={(item) =>
                 item.categoria_tab === 'CLASE'

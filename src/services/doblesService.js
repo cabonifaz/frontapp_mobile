@@ -22,6 +22,11 @@ export const doblesService = {
     return api.get(`/api/Dobles/convocatorias?id_deporte=${idDeporte}`);
   },
 
+  // Mis convocatorias de dobles todavía abiertas (para Mis solicitudes)
+  async misConvocatorias(idDeporte = deporteActivo()) {
+    return api.get(`/api/Dobles/mis-convocatorias?id_deporte=${idDeporte}`);
+  },
+
   // Invitaciones recibidas + parejas que retan mis convocatorias
   async pendientes(idDeporte = deporteActivo()) {
     return api.get(`/api/Dobles/pendientes?id_deporte=${idDeporte}`);

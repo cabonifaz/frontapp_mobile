@@ -40,6 +40,17 @@ export function formatMoneda(monto, moneda = 'PEN') {
   return `${simbolo} ${n.toFixed(2)}`;
 }
 
+// Una liga terminó si su estado es FINALIZADA o si ya pasó su fecha de fin
+// (misma regla que usa el servidor para rechazar partidos: LIGA_NO_EN_CURSO).
+export function ligaFinalizada(liga) {
+  if (liga?.estado_liga === 'LIGA_FINALIZADA') return true;
+  const fin = parseFecha(liga?.fecha_fin);
+  if (!fin) return false;
+  const hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
+  return hoy.getTime() > fin.getTime();
+}
+
 export function formatPuntos(p) {
   const n = Number(p ?? 0);
   return n > 0 ? `+${n}` : `${n}`;

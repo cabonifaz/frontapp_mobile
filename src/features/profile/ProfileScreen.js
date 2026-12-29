@@ -86,7 +86,8 @@ function NivelRing({ percent, size = 72 }) {
   );
 }
 
-function StatRow({ icon, mci, label, value }) {
+// sub: segunda línea opcional bajo el valor (por ejemplo, la edad bajo la fecha de nacimiento)
+function StatRow({ icon, mci, label, value, sub }) {
   return (
     <View style={styles.statRow}>
       <View style={styles.statRowLeft}>
@@ -96,7 +97,10 @@ function StatRow({ icon, mci, label, value }) {
         }
         <Text style={styles.statRowLabel}>{label}</Text>
       </View>
-      <Text style={styles.statRowValue}>{value ?? 0}</Text>
+      <View style={{ flex: 1, marginLeft: 12 }}>
+        <Text style={styles.statRowValue}>{value ?? 0}</Text>
+        {sub ? <Text style={styles.statRowSub}>{sub}</Text> : null}
+      </View>
     </View>
   );
 }
@@ -214,9 +218,10 @@ function DetallesTab({ p }) {
         value={p.manoDominante ? t(`mano.${p.manoDominante}`) : t('mano.sinDefinir')} />
       {/* NUEVO: fecha de nacimiento (solo la ve el propio jugador) */}
       <StatRow icon="calendar-outline" label={t('editarPerfil.fechaNacimiento')}
-        value={p.fechaNacimiento
-          ? `${p.fechaNacimiento.split('-').reverse().join('/')}${edadDesde(p.fechaNacimiento) != null ? ` (${t('perfil.edadAnios', { n: edadDesde(p.fechaNacimiento) })})` : ''}`
-          : t('mano.sinDefinir')} />
+        value={p.fechaNacimiento ? p.fechaNacimiento.split('-').reverse().join('/') : t('mano.sinDefinir')}
+        sub={p.fechaNacimiento && edadDesde(p.fechaNacimiento) != null
+          ? `(${t('perfil.edadAnios', { n: edadDesde(p.fechaNacimiento) })})`
+          : null} />
       {p.sobreMi ? (
         <View style={styles.sobreMiCard}>
           <Text style={styles.sobreMiTitle}>{t('perfil.sobreMi')}</Text>
@@ -536,7 +541,8 @@ const styles = StyleSheet.create({
   statRowLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flexShrink: 0 },
   statRowLabel: { fontSize: 15, fontWeight: '600', color: colors.textPrimary },
   // El valor ocupa el espacio que queda y, si es largo (varios deportes, nombre del club), baja de línea
-  statRowValue: { flex: 1, marginLeft: 12, textAlign: 'right', fontSize: 15, fontWeight: '600', color: colors.textPrimary },
+  statRowValue: { textAlign: 'right', fontSize: 15, fontWeight: '600', color: colors.textPrimary },
+  statRowSub: { textAlign: 'right', fontSize: 13, color: colors.textSecondary, marginTop: 2 },
   nombreFila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
 
   sobreMiCard: {

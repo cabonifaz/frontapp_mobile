@@ -11,7 +11,7 @@ import { SharedHeader, HEADER_BG } from '../../components/common/SharedHeader';
 import { useUsuario } from '../../hooks/useUsuario';
 import { ligaService } from '../../services/ligaService';
 import { TIPOS_JUEGO } from '../../constants/maestro';
-import { SponsorLogo, formatMoneda, formatRangoFechas } from './ligaUtils';
+import { SponsorLogo, formatMoneda, formatRangoFechas, ligaFinalizada } from './ligaUtils';
 
 const MODALIDADES = [
   { key: 'singles', label: 'partidos.singles', idTipoJuego: TIPOS_JUEGO.SINGLES },
@@ -113,7 +113,14 @@ function LigaCard({ liga, onPress }) {
             <Ionicons name="ticket-outline" size={13} color="rgba(255,255,255,0.7)" />
             <Text style={styles.ligaMeta}>{formatMoneda(liga.cuota_inscripcion, liga.moneda)}</Text>
           </View>
-          <EstadoInscripcion liga={liga} />
+          {ligaFinalizada(liga) ? (
+            <View style={styles.miEstado}>
+              <Ionicons name="flag" size={13} color="rgba(255,255,255,0.85)" />
+              <Text style={styles.miEstadoTexto}>{t('ranking.finalizada')}</Text>
+            </View>
+          ) : (
+            <EstadoInscripcion liga={liga} />
+          )}
         </View>
 
         <Ionicons name="chevron-forward" size={20} color="rgba(255,255,255,0.5)" />
@@ -176,7 +183,10 @@ export function RankingScreen({ navigation }) {
     }, [cargar])
   );
 
-  const activas = ligas.filter(l => l.estado_liga !== 'LIGA_PROXIMAMENTE');
+  // Las ligas finalizadas van al final de la lista
+  const activas = ligas
+    .filter(l => l.estado_liga !== 'LIGA_PROXIMAMENTE')
+    .sort((a, b) => Number(ligaFinalizada(a)) - Number(ligaFinalizada(b)));
   const proximas = ligas.filter(l => l.estado_liga === 'LIGA_PROXIMAMENTE');
 
   return (

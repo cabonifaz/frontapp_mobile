@@ -2,6 +2,11 @@ import api from './api';
 import { deporteActivo } from '../utils/deporteActivo';   // NUEVO (07): deporte elegido al entrar
 
 export const partidoService = {
+  // De una lista de partidos, devuelve [{ id_partido, es_mixto }] solo para los de dobles con ambos géneros
+  async mixtos(ids) {
+    return api.post('/api/Partido/mixtos', { ids });
+  },
+
   async buscarRankeado({ idDeporte = deporteActivo(), idCancha = null, fecha = null, hora = null, idTipoJuego = null } = {}) {
     const params = new URLSearchParams({ id_deporte: idDeporte });
     if (idCancha) params.append('id_cancha', idCancha);

@@ -778,12 +778,20 @@ export function DetallePartidoScreen({ navigation, route }) {
               partido: esDoblesPartido
                 ? {
                     ...item, ...partido, id_partido: partido.id,
-                    yo:    { name: nombresPareja(miParejaActiva), avatar: yoJugador?.foto_perfil_url ?? null, pts: Number(yoJugador?.puntaje_total ?? 0).toFixed(1) },
+                    yo:    {
+                      name: nombresPareja(miParejaActiva), avatar: yoJugador?.foto_perfil_url ?? null,
+                      pts: Number(yoJugador?.puntaje_total ?? 0).toFixed(1),
+                      // fotos y nombres de los dos jugadores de mi pareja
+                      jugadores: miParejaActiva.map(j => ({ name: primerNombre(j.nombre ?? j.nombre_completo), avatar: j.foto_perfil_url ?? null })),
+                    },
                     rival: {
                       id:     (parejaRivalActiva[0] ?? parejaRival[0])?.id_usuario ?? null,
                       name:   nombresPareja(parejaRivalActiva.length ? parejaRivalActiva : parejaRival),
                       avatar: (parejaRivalActiva[0] ?? parejaRival[0])?.foto_perfil_url ?? null,
                       pts:    Number((parejaRivalActiva[0] ?? parejaRival[0])?.puntaje_total ?? 0).toFixed(1),
+                      // fotos y nombres de los dos jugadores de la pareja rival
+                      jugadores: (parejaRivalActiva.length ? parejaRivalActiva : parejaRival)
+                        .map(j => ({ name: primerNombre(j.nombre ?? j.nombre_completo), avatar: j.foto_perfil_url ?? null })),
                     },
                     esCreador: miEquipo === 1,   // publica la pareja del creador
                     esDobles: true,

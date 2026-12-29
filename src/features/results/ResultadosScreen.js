@@ -13,6 +13,7 @@ import { DATE_FILTERS } from '../../data/resultadosData';
 import { resultadoService } from '../../services/resultadoService';
 import { useUsuario } from '../../hooks/useUsuario';
 import { getAvatarSource } from '../../utils/avatars';
+import { useMixtos } from '../../utils/useMixtos';
 
 // NUEVO (idiomas): los filtros son valores internos; el texto visible sale de resultados.filtros.*
 const CLAVE_FILTRO = { 'Hoy': 'hoy', 'Ayer': 'ayer', 'Esta Semana': 'semana', 'Histórico': 'historico' };
@@ -149,7 +150,9 @@ export function MatchCard({ match, onPress, style }) {
         {esDobles && (
           <View style={styles.doblesChip}>
             <Ionicons name="people" size={10} color={colors.textSecondary} />
-            <Text style={styles.doblesChipText}>{t('resultados.dobles')}</Text>
+            <Text style={styles.doblesChipText}>
+              {t('resultados.dobles')}{match.es_mixto ? ` · ${String(t('partidos.mixto')).toUpperCase()}` : ''}
+            </Text>
           </View>
         )}
         <FilaJugador
@@ -179,6 +182,7 @@ export function ResultadosScreen({ navigation }) {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const debounceRef = useRef(null);
+  const mixtos = useMixtos(data);   // dobles con jugadores de los dos géneros
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -263,7 +267,7 @@ export function ResultadosScreen({ navigation }) {
                 {group.items.map(m => (
                   <MatchCard
                     key={m.id_resultado}
-                    match={m}
+                    match={{ ...m, es_mixto: mixtos.has(Number(m.id_partido)) }}
                     onPress={() => navigation.navigate('DetalleResultado', { match: m })}
                   />
                 ))}

@@ -12,7 +12,7 @@ import { getAvatarSource } from '../../utils/avatars';
 import { SelectorAmigoModal } from '../../components/common/SelectorAmigoModal';
 import {
   SponsorLogo, motivoBloqueo, formatMoneda, formatRangoFechas,
-  formatFechaCorta, formatHora, formatPuntos,
+  formatFechaCorta, formatHora, formatPuntos, ligaFinalizada,
 } from './ligaUtils';
 
 // 'Tabla' / 'Partidos' / 'Reglas' son valores internos; el texto visible sale de liga.tabs.*
@@ -39,6 +39,19 @@ function PanelInscripcion({ liga, inscribiendo, onInscribirse, onResponderEquipo
   const esDobles = Number(liga.es_dobles ?? 0) === 1;
   const soyCapitan = Number(liga.soy_capitan ?? 0) === 1;
   const companero = String(liga.mi_companero_nombre ?? t('liga.tuCompanero')).split(' ')[0];
+
+  // La liga terminó: ya no se inscribe ni se juega; solo se ve la tabla final y el podio
+  if (ligaFinalizada(liga)) {
+    return (
+      <View style={styles.panel}>
+        <Ionicons name="flag" size={24} color={colors.textPrimary} />
+        <View style={{ flex: 1 }}>
+          <Text style={styles.panelTitulo}>{t('liga.finalizada')}</Text>
+          <Text style={styles.panelTexto}>{t('liga.finalizadaTexto')}</Text>
+        </View>
+      </View>
+    );
+  }
 
   // NUEVO: equipo esperando que el compañero acepte
   if (estado === 'INSC_PENDIENTE_COMPANERO') {
@@ -157,11 +170,11 @@ function PanelInscripcion({ liga, inscribiendo, onInscribirse, onResponderEquipo
 }
 
 // ── Tab Tabla ───────────────────────────────────────────────────────────────
-function FilaJugador({ fila, onPerfil, onRetar }) {
+function FilaJugador({ fila, onPerfil, onRetar, finalizada }) {
   const { t } = useTranslation();
   const esYo = Number(fila.es_yo) === 1;
   const motivo = motivoBloqueo(fila.motivo_bloqueo);   // textos ya traducidos
-  const puedeRetar = fila.motivo_bloqueo === 'OK';
+  const puedeRetar = !finalizada && fila.motivo_bloqueo === 'OK';
 
   return (
     <View style={[styles.fila, esYo && styles.filaYo]}>
@@ -187,7 +200,7 @@ function FilaJugador({ fila, onPerfil, onRetar }) {
           </TouchableOpacity>
         ) : esYo ? (
           <Text style={styles.tuText}>{t('liga.tu')}</Text>
-        ) : (
+        ) : finalizada ? null : (
           <TouchableOpacity
             style={styles.bloqueado}
             onPress={() => motivo.largo && Alert.alert(motivo.corto ?? t('motivos.noDisponible'), motivo.largo)}
@@ -202,8 +215,40 @@ function FilaJugador({ fila, onPerfil, onRetar }) {
   );
 }
 
+// Podio final: 1°, 2° y 3° según la tabla (el 1° al centro y más alto)
+const MEDALLA = { 1: '#F5B700', 2: '#AEB6BF', 3: '#CD7F32' };
+const ALTO_PODIO = { 1: 90, 2: 66, 3: 50 };
+
+function Podio({ tabla }) {
+  const { t } = useTranslation();
+  const top = [...tabla].sort((a, b) => Number(a.posicion) - Number(b.posicion)).slice(0, 3);
+  if (!top.length) return null;
+  const orden = [top[1], top[0], top[2]].filter(Boolean);   // visual: 2°, 1°, 3°
+  return (
+    <View style={styles.podio}>
+      <Text style={styles.podioTitulo}>{t('liga.podio')}</Text>
+      <View style={styles.podioFila}>
+        {orden.map(f => {
+          const pos = Number(f.posicion);
+          return (
+            <View key={f.id_usuario} style={styles.podioCol}>
+              <Image source={getAvatarSource(f.foto_perfil_url)} style={[styles.podioAvatar, { borderColor: MEDALLA[pos] ?? '#DDD' }]} />
+              <Text style={styles.podioNombre} numberOfLines={2}>{f.nombre_completo}</Text>
+              <Text style={styles.podioPts}>{f.puntos} {t('liga.pts')}</Text>
+              <View style={[styles.podioBloque, { height: ALTO_PODIO[pos] ?? 44, backgroundColor: MEDALLA[pos] ?? '#DDD' }]}>
+                <Text style={styles.podioPos}>{pos}</Text>
+              </View>
+            </View>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
 function TabTabla({ tabla, liga, navigation }) {
   const { t } = useTranslation();
+  const finalizada = ligaFinalizada(liga);
   if (!tabla.length) {
     return (
       <View style={styles.vacio}>
@@ -217,6 +262,7 @@ function TabTabla({ tabla, liga, navigation }) {
 
   return (
     <View>
+      {finalizada && <Podio tabla={tabla} />}
       <View style={styles.tablaHeader}>
         <Text style={[styles.thText, { width: COL.pos }]}>#</Text>
         <Text style={[styles.thText, { flex: 1 }]}>{Number(liga.es_dobles ?? 0) === 1 ? t('liga.equipo') : t('liga.jugador')}</Text>
@@ -229,6 +275,7 @@ function TabTabla({ tabla, liga, navigation }) {
         <FilaJugador
           key={f.id_usuario}
           fila={f}
+          finalizada={finalizada}
           onPerfil={() => navigation.navigate('PlayerProfile', {
             player: {
               nombre: f.nombre_completo,
@@ -643,6 +690,17 @@ const styles = StyleSheet.create({
   tabText: { fontSize: 14, fontWeight: '500', color: colors.textSecondary },
   tabTextActive: { color: colors.textPrimary, fontWeight: '700' },
   tabIndicator: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 3, backgroundColor: colors.accent, borderRadius: 2 },
+
+  // Podio final
+  podio: { backgroundColor: colors.surface, borderRadius: 16, padding: 16, marginBottom: 16 },
+  podioTitulo: { fontSize: 15, fontWeight: '800', color: colors.textPrimary, textAlign: 'center', marginBottom: 12 },
+  podioFila: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 10 },
+  podioCol: { flex: 1, alignItems: 'center', maxWidth: 110 },
+  podioAvatar: { width: 52, height: 52, borderRadius: 26, borderWidth: 3, backgroundColor: '#ccc' },
+  podioNombre: { fontSize: 12, fontWeight: '700', color: colors.textPrimary, textAlign: 'center', marginTop: 6, minHeight: 30 },
+  podioPts: { fontSize: 12, color: colors.textSecondary, marginBottom: 6 },
+  podioBloque: { width: '100%', borderTopLeftRadius: 10, borderTopRightRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  podioPos: { fontSize: 26, fontWeight: '900', color: '#FFFFFF' },
 
   // Tabla
   tablaHeader: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingBottom: 6 },

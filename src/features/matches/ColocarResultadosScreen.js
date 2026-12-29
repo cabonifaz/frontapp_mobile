@@ -178,6 +178,32 @@ function EsperandoView({ sets, rivalName, enRevision, onVolver }) {
   );
 }
 
+// Un lado del marcador. En dobles muestra las fotos y los nombres de los DOS jugadores de la pareja
+// (lado.jugadores = [{ name, avatar }, ...]); en singles, la foto y el nombre de siempre.
+function ColJugador({ lado, nombre, esDobles }) {
+  const pareja = esDobles && Array.isArray(lado.jugadores) && lado.jugadores.length > 1 ? lado.jugadores : null;
+  return (
+    <View style={styles.playerCol}>
+      {pareja ? (
+        <View style={styles.parejaFila}>
+          {pareja.map((j, i) => (
+            <View key={i} style={styles.parejaItem}>
+              <Image source={fuenteImagen(j.avatar)} style={styles.avatarPareja} />
+              <Text style={styles.nombrePareja} numberOfLines={1}>{j.name}</Text>
+            </View>
+          ))}
+        </View>
+      ) : (
+        <>
+          <Image source={fuenteImagen(lado.avatar)} style={styles.avatar} />
+          <Text style={styles.playerName} numberOfLines={1}>{nombre}</Text>
+        </>
+      )}
+      <Text style={styles.playerPts}>{lado.pts} pts</Text>
+    </View>
+  );
+}
+
 export function ColocarResultadosScreen({ navigation, route }) {
   const { t } = useTranslation();   // NUEVO: idiomas
   const partido = route?.params?.partido ?? {};
@@ -193,11 +219,13 @@ export function ColocarResultadosScreen({ navigation, route }) {
     avatar:  partido.rival?.avatar  ?? partido.avatar         ?? partido.foto_rival       ?? null,
     pts:     partido.rival?.pts     ?? partido.pts            ?? partido.puntos_rival     ?? 0,
     ranking: partido.rival?.ranking ?? partido.ranking        ?? partido.ranking_rival    ?? '--',
+    jugadores: partido.rival?.jugadores ?? null,   // dobles: los dos jugadores de la pareja rival
   };
   const yo = {
     name:   partido.yo?.name   ?? partido.nombre_yo ?? t('colocar.tu'),
     avatar: partido.yo?.avatar ?? partido.avatar_yo ?? null,
     pts:    partido.yo?.pts    ?? partido.puntos_yo  ?? 0,
+    jugadores: partido.yo?.jugadores ?? null,      // dobles: mi pareja
   };
   // En dobles el "rival" es una pareja ("Eva y Fito"): se muestra completo
   const esDoblesPartido = !!partido.esDobles || Number(partido.es_dobles ?? 0) === 1;
@@ -586,22 +614,14 @@ export function ColocarResultadosScreen({ navigation, route }) {
           {/* Walkover / abandono: marcador automático, sin puntajes */}
           {mostrarFormulario && !modoCorreccion && tipoResultado !== 'normal' && (
             <View style={styles.playersBlock}>
-              <View style={styles.playerCol}>
-                <Image source={fuenteImagen(yo.avatar)} style={styles.avatar} />
-                <Text style={styles.playerName} numberOfLines={1}>{yoFirst}</Text>
-                <Text style={styles.playerPts}>{yo.pts} pts</Text>
-              </View>
+              <ColJugador lado={yo} nombre={yoFirst} esDobles={esDoblesPartido} />
               <View style={styles.scoresCol}>
                 {(jugadorEspecial ? setsGenerados() : Array.from({ length: setsToWin }, () => ({ my: '', rival: '' })))
                   .map((s, i) => (
                     <ScoreRow key={i} index={i} myScore={s.my} rivalScore={s.rival} readonly />
                   ))}
               </View>
-              <View style={styles.playerCol}>
-                <Image source={fuenteImagen(rival.avatar)} style={styles.avatar} />
-                <Text style={styles.playerName} numberOfLines={1}>{rivalFirst}</Text>
-                <Text style={styles.playerPts}>{rival.pts} pts</Text>
-              </View>
+              <ColJugador lado={rival} nombre={rivalFirst} esDobles={esDoblesPartido} />
             </View>
           )}
 
@@ -650,11 +670,7 @@ export function ColocarResultadosScreen({ navigation, route }) {
               {!matchDone && (
                 <>
                   <View style={styles.playersBlock}>
-                    <View style={styles.playerCol}>
-                      <Image source={fuenteImagen(yo.avatar)} style={styles.avatar} />
-                      <Text style={styles.playerName} numberOfLines={1}>{yoFirst}</Text>
-                      <Text style={styles.playerPts}>{yo.pts} pts</Text>
-                    </View>
+                    <ColJugador lado={yo} nombre={yoFirst} esDobles={esDoblesPartido} />
                     <View style={styles.scoresCol}>
                       <ScoreRow
                         index={confirmedSets.length}
@@ -664,11 +680,7 @@ export function ColocarResultadosScreen({ navigation, route }) {
                         onChangeRivalScore={setCurRival}
                       />
                     </View>
-                    <View style={styles.playerCol}>
-                      <Image source={fuenteImagen(rival.avatar)} style={styles.avatar} />
-                      <Text style={styles.playerName} numberOfLines={1}>{rivalFirst}</Text>
-                      <Text style={styles.playerPts}>{rival.pts} pts</Text>
-                    </View>
+                    <ColJugador lado={rival} nombre={rivalFirst} esDobles={esDoblesPartido} />
                   </View>
 
                   {/* NUEVO (07): explica por qué el marcador no es válido */}
@@ -802,6 +814,11 @@ const styles = StyleSheet.create({
   playersBlock: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 16, gap: 8 },
   playerCol: { alignItems: 'center', width: 72 },
   avatar: { width: 64, height: 64, borderRadius: 32, backgroundColor: '#ccc', marginBottom: 6 },
+  // Dobles: los dos jugadores de la pareja, uno sobre otro, cada uno con su foto y su nombre
+  parejaFila: { alignItems: 'center', gap: 8, marginBottom: 4 },
+  parejaItem: { alignItems: 'center', width: 72 },
+  avatarPareja: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#ccc', marginBottom: 3 },
+  nombrePareja: { fontSize: 11, fontWeight: '700', color: colors.textPrimary, textAlign: 'center', maxWidth: 72 },
   playerName: { fontSize: 13, fontWeight: '700', color: colors.textPrimary, textAlign: 'center' },
   playerPts: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
 

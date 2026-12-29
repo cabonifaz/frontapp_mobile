@@ -128,18 +128,23 @@ export function MisSolicitudesScreen({ navigation, route }) {
 
   // NUEVO: dobles (invitaciones y parejas por aprobar)
   const [doblesPend, setDoblesPend] = useState([]);
+  const [misDobles, setMisDobles] = useState([]);   // mis convocatorias de dobles abiertas
   const [accionDoblesLoading, setAccionDoblesLoading] = useState(null);
 
   const cargar = useCallback(async () => {
     try {
-      const [res, claseRes, retosRes, doblesRes] = await Promise.allSettled([
+      const [res, claseRes, retosRes, doblesRes, misDoblesRes] = await Promise.allSettled([
         solicitudService.misSolicitudes(),
         claseService.solicitudesProfesor(),
         partidoService.retosRecibidos(),
         doblesService.pendientes(),
+        doblesService.misConvocatorias(),
       ]);
       setDoblesPend(
         doblesRes.status === 'fulfilled' && Array.isArray(doblesRes.value) ? doblesRes.value : []
+      );
+      setMisDobles(
+        misDoblesRes.status === 'fulfilled' && Array.isArray(misDoblesRes.value) ? misDoblesRes.value : []
       );
       if (res.status === 'fulfilled') setDatos(res.value);
       else setDatos(null);
@@ -165,7 +170,11 @@ export function MisSolicitudesScreen({ navigation, route }) {
     }, [cargar])
   );
 
-  const partidos = datos?.partidos ?? (datos?.partido ? [datos.partido] : []);
+  // Mis convocatorias: las de singles (del servidor de solicitudes) + las de dobles que publiqué
+  const partidos = [
+    ...(datos?.partidos ?? (datos?.partido ? [datos.partido] : [])),
+    ...misDobles,
+  ].sort((a, b) => String(b.fecha ?? '').localeCompare(String(a.fecha ?? '')));
   const solicitudes = datos?.solicitudes ?? datos?.postulantes ?? [];
 
   const fechas = solicitudes.length > 0
@@ -449,12 +458,15 @@ export function MisSolicitudesScreen({ navigation, route }) {
                     return (
                       <View key={clave} style={[styles.retadorCard, styles.retoAmigoCard]}>
                         {esPareja ? (
-                          <View style={styles.parejaAvatares}>
-                            <TouchableOpacity style={[styles.parejaAvatarTap, { top: 0, left: 0 }]} onPress={() => verPerfil(item.id_lider, item.nombre_retador, item.foto_retador)}>
-                              <Image source={getAvatarSource(item.foto_retador)} style={[styles.parejaAvatar, styles.parejaAvatarDentro]} />
+                          // Las dos fotos de la pareja retadora, una sobre otra y sin tapar: cada una abre SU perfil
+                          <View style={styles.parejaColumna}>
+                            <TouchableOpacity activeOpacity={0.7} hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+                              onPress={() => verPerfil(item.id_lider, item.nombre_retador, item.foto_retador)}>
+                              <Image source={getAvatarSource(item.foto_retador)} style={styles.parejaFoto} />
                             </TouchableOpacity>
-                            <TouchableOpacity style={[styles.parejaAvatarTap, { bottom: 0, right: 0 }]} onPress={() => verPerfil(item.id_companero_retador, item.nombre_companero_retador, item.foto_companero_retador)}>
-                              <Image source={getAvatarSource(item.foto_companero_retador)} style={[styles.parejaAvatar, styles.parejaAvatarDentro]} />
+                            <TouchableOpacity activeOpacity={0.7} hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+                              onPress={() => verPerfil(item.id_companero_retador, item.nombre_companero_retador, item.foto_companero_retador)}>
+                              <Image source={getAvatarSource(item.foto_companero_retador)} style={styles.parejaFoto} />
                             </TouchableOpacity>
                           </View>
                         ) : (
@@ -602,6 +614,9 @@ export function MisSolicitudesScreen({ navigation, route }) {
                         </View>
                       )}
                       <View style={styles.partidoInfo}>
+                        {Number(p.es_dobles ?? 0) === 1 && (
+                          <Text style={styles.doblesEstado}>{t('solicitudes.dobles')}</Text>
+                        )}
                         <Text style={styles.partidoCancha}>{p.nombre_cancha ?? p.cancha ?? t('solicitudes.cancha')}</Text>
                         <View style={styles.metaRow}>
                           <Ionicons name="calendar-outline" size={13} color={colors.textSecondary} />
@@ -800,6 +815,8 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 16, fontWeight: '700', color: colors.textPrimary, marginBottom: 2, marginTop: 20 },
   // NUEVO: dobles
   parejaAvatares: { width: 56, height: 56 },
+  parejaColumna: { alignItems: 'center', gap: 6 },
+  parejaFoto: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#ccc' },
   parejaAvatar: {
     position: 'absolute', width: 38, height: 38, borderRadius: 19,
     backgroundColor: '#ccc', borderWidth: 2, borderColor: colors.surface,
