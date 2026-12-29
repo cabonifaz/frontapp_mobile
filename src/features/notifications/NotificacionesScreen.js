@@ -1,5 +1,5 @@
 // NUEVO (APP-AVO-041 / 042): bandeja de notificaciones dentro de la app
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity,
   ActivityIndicator, Image, RefreshControl, Alert,
@@ -12,6 +12,15 @@ import { colors } from '../../constants';
 import { notificacionService } from '../../services/notificacionService';
 import { getAvatarSource } from '../../utils/avatars';
 import { actualizarBadge } from '../../utils/pushNotifications';
+import { usuarioService } from '../../services/usuarioService';
+import { deporteActivo, guardarDeporteActivo } from '../../utils/deporteActivo';
+
+// Nombre (traducido) de cada deporte, para guardarlo como entorno activo
+const CLAVE_DEPORTE = {
+  DEPORTE_FRONTON: 'deportes.fronton',
+  DEPORTE_TENIS:   'deportes.tenis',
+  DEPORTE_PADEL:   'deportes.padel',
+};
 
 // Ícono por tipo (los tipos vienen del backend y no se traducen; solo su texto)
 const ICONO = {
@@ -72,7 +81,7 @@ function FilaNotificacion({ item, onPress }) {
   );
 }
 
-export function NotificacionesScreen({ navigation }) {
+export function NotificacionesScreen({ navigation, route }) {
   const { t } = useTranslation();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -93,6 +102,18 @@ export function NotificacionesScreen({ navigation }) {
   useFocusEffect(useCallback(() => { cargar(); }, [cargar]));
 
   const hayNoLeidas = items.some(i => Number(i.leida ?? 0) === 0);
+
+  // APP-AVO-078: al tocar un aviso push, la app abre directo esa notificación
+  const abrirId = route?.params?.abrirId ?? null;
+  const abiertoAuto = useRef(null);
+  useEffect(() => {
+    if (!abrirId || loading || String(abiertoAuto.current) === String(abrirId)) return;
+    const item = items.find(i => String(i.id_notificacion) === String(abrirId));
+    if (item) {
+      abiertoAuto.current = abrirId;
+      abrir(item);
+    }
+  }, [abrirId, items, loading]);
 
   async function marcarTodas() {
     setItems(prev => prev.map(i => ({ ...i, leida: 1 })));
@@ -115,51 +136,68 @@ export function NotificacionesScreen({ navigation }) {
       return;
     }
 
+    // APP-AVO-078: si el partido es de otro deporte, la notificación llega igual y al abrirla se
+    // cambia al entorno de ese deporte (cada deporte mantiene su propio mundo) y luego se abre el partido
+    const idDeporte = Number(item.id_deporte_partido ?? 0);
+    const cambiaDeporte = idDeporte > 0 && idDeporte !== Number(deporteActivo());
+    if (cambiaDeporte) {
+      const clave = CLAVE_DEPORTE[item.deporte_codigo];
+      await guardarDeporteActivo(idDeporte, clave ? t(clave) : null);
+      usuarioService.marcarDeporteUso(idDeporte).catch(() => {});
+    }
+    const ir = (pantalla, params) => {
+      if (!cambiaDeporte) { navigation.navigate(pantalla, params); return; }
+      // Cambió el entorno: se reinicia la pila para que todas las pantallas carguen los datos de ese deporte
+      navigation.reset(pantalla === 'MainTabs'
+        ? { index: 0, routes: [{ name: 'MainTabs', params }] }
+        : { index: 1, routes: [{ name: 'MainTabs' }, { name: pantalla, params }] });
+    };
+
     switch (item.tipo) {
       case 'RESULTADO_POR_CONFIRMAR':
         // Se confirma desde el partido, en la pestaña Partidos
-        navigation.navigate('MainTabs', { screen: 'Partidos' });
+        ir('MainTabs', { screen: 'Partidos' });
         break;
       case 'RESULTADO_CONFIRMADO':
       case 'RESULTADO_AMIGO':
-        if (item.id_partido) navigation.navigate('DetalleResultado', { match: { id_partido: item.id_partido } });
+        if (item.id_partido) ir('DetalleResultado', { match: { id_partido: item.id_partido } });
         break;
       // NUEVO (07): retos → Mis solicitudes (si siguen pendientes) o el partido
       case 'RETO_RECIBIDO':
       case 'RETO_DIRECTO':
         if (['ESTADO_BUSCANDO', 'ESTADO_PENDIENTE'].includes(item.estado_partido_codigo)) {
-          navigation.navigate('MisSolicitudes');
+          ir('MisSolicitudes');
         } else if (item.id_partido) {
-          navigation.navigate('DetallePartido', { partido: { id_partido: item.id_partido } });
+          ir('DetallePartido', { partido: { id_partido: item.id_partido } });
         }
         break;
       case 'RETO_ACEPTADO':
-        if (item.id_partido) navigation.navigate('DetallePartido', { partido: { id_partido: item.id_partido } });
+        if (item.id_partido) ir('DetallePartido', { partido: { id_partido: item.id_partido } });
         break;
       case 'PARTIDO_AMIGO':
       case 'PARTIDO_EN_VIVO':
-        if (item.id_partido) navigation.navigate('PartidoEnVivo', { idPartido: item.id_partido });
+        if (item.id_partido) ir('PartidoEnVivo', { idPartido: item.id_partido });
         break;
       // NUEVO (08)
       case 'JUGADOR_RETIRADO':
       case 'SUSTITUTO_INVITACION':
       case 'SUSTITUTO_ACEPTADO':
       case 'SUSTITUTO_RECHAZADO':
-        if (item.id_partido) navigation.navigate('DetallePartido', { partido: { id_partido: item.id_partido } });
+        if (item.id_partido) ir('DetallePartido', { partido: { id_partido: item.id_partido } });
         break;
       case 'VIVO_DELEGADO':
-        if (item.id_partido) navigation.navigate('PartidoEnVivo', { idPartido: item.id_partido });
+        if (item.id_partido) ir('PartidoEnVivo', { idPartido: item.id_partido });
         break;
       case 'PARTIDO_NO_JUGADO':
-        if (item.id_partido) navigation.navigate('DetallePartido', { partido: { id_partido: item.id_partido } });
+        if (item.id_partido) ir('DetallePartido', { partido: { id_partido: item.id_partido } });
         break;
       case 'INSCRIPCION_ACTIVA':
       case 'INSCRIPCION_RECHAZADA':
-        navigation.navigate('MainTabs', { screen: 'Ranking' });
+        ir('MainTabs', { screen: 'Ranking' });
         break;
       case 'NUEVO_SEGUIDOR':
         if (item.id_actor) {
-          navigation.navigate('PlayerProfile', {
+          ir('PlayerProfile', {
             player: { id_usuario: item.id_actor, nombre: item.actor_nombre, avatar: item.actor_foto },
           });
         }

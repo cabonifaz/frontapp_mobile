@@ -38,7 +38,8 @@ export function configurarNotificaciones() {
     Notifications.addNotificationResponseReceivedListener((resp) => {
       const id = resp?.notification?.request?.identifier;
       if (id) SecureStore.setItemAsync(CLAVE_ULTIMO_AVISO, id).catch(() => {});
-      navegar('Notificaciones');
+      // APP-AVO-078: la bandeja abre directo la notificación tocada (cambia de deporte si hace falta)
+      navegar('Notificaciones', { abrirId: resp?.notification?.request?.content?.data?.id_notificacion ?? null });
     });
   } catch (e) {
     console.log('Notificaciones no disponibles:', e?.message);
@@ -62,7 +63,7 @@ export async function abrirSiVinoDeNotificacion() {
     if (!id || id === yaAbierto) return;
     await SecureStore.setItemAsync(CLAVE_ULTIMO_AVISO, id);
     try { await Notifications.clearLastNotificationResponseAsync?.(); } catch {}
-    navegar('Notificaciones');
+    navegar('Notificaciones', { abrirId: resp.notification?.request?.content?.data?.id_notificacion ?? null });
   } catch {}
 }
 
