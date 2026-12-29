@@ -14,6 +14,7 @@ import { PrimaryButton } from '../../components/common';
 import { CircularCropModal } from '../../components/CircularCropModal';
 import { usuarioService } from '../../services/usuarioService';
 import api from '../../services/api';
+import { SelectorClub } from '../../components/SelectorClub';
 import { uploadImage } from '../../services/imagenService';
 import { MANOS_DOMINANTES } from '../../constants/maestro';   // NUEVO (036)
 import { getAvatarSource } from '../../utils/avatars';
@@ -175,6 +176,8 @@ export function EditProfileScreen({ navigation, route }) {
   const [saving,      setSaving]      = useState(false);
   const [mano,        setMano]        = useState(initial.manoDominante ?? null);   // NUEVO (036)
   const [genero,      setGenero]      = useState(initial.genero ?? null);          // APP-AVO-063
+  // APP-AVO-065: club al que pertenece (opcional)
+  const [club, setClub] = useState(initial.idClub ? { id: initial.idClub, nombre: initial.club ?? '' } : null);
 
   // APP-AVO-075: deportes que practica (hasta 3). Se cargan con los deportes que ya eligió.
   const [deportes,     setDeportes]     = useState([]);       // todos los deportes del catálogo
@@ -254,6 +257,10 @@ export function EditProfileScreen({ navigation, route }) {
       const cambiaron = deportesSel.length !== deportesIni.length || deportesSel.some(id => !deportesIni.includes(id));
       if (deportes.length && cambiaron) {
         await usuarioService.guardarDeportes(deportesSel);
+      }
+      // APP-AVO-065: club (solo si cambió)
+      if ((club?.id ?? null) !== (initial.idClub ?? null)) {
+        await usuarioService.actualizarClub(club?.id ?? null);
       }
       // APP-AVO-063: género (solo si cambió)
       if (genero && genero !== (initial.genero ?? null)) {
@@ -403,6 +410,9 @@ export function EditProfileScreen({ navigation, route }) {
               <Text style={[styles.fieldLabel, { marginBottom: 16 }]}>{t('editarPerfil.deportesHint')}</Text>
             </>
           )}
+
+          {/* APP-AVO-065: Club al que pertenezco (opcional) */}
+          <SelectorClub value={club} onChange={setClub} />
 
           {/* Fecha de nacimiento */}
           <Text style={styles.fieldLabel}>{t('editarPerfil.fechaNacimiento')}</Text>

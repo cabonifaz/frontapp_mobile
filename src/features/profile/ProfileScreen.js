@@ -281,6 +281,8 @@ export function ProfileScreen({ navigation }) {
                 telefono:           misDatos?.telefono ?? null,
                 fechaNacimiento:    misDatos?.fecha_nacimiento ?? null,
                 genero:             misDatos?.genero ?? null,   // APP-AVO-063
+                idClub:             misDatos?.id_club ?? null,  // APP-AVO-065
+                club:               misDatos?.club ?? null,
               });
             }
 

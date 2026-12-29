@@ -306,6 +306,13 @@
     "deportesHint": "Choose up to 3. You will only see those sports when you enter.",
     "deportesMinimo": "Keep at least one sport selected."
   },
+  "club": {
+    "etiqueta": "Club I belong to (optional)",
+    "placeholder": "Select your club",
+    "titulo": "Your club",
+    "buscar": "Search club",
+    "ninguno": "I don't belong to any club"
+  },
   "estados": {
     "pendiente": "Pending",
     "confirmado": "Confirmed",

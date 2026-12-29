@@ -16,6 +16,7 @@ import { usuarioService } from '../../../services/usuarioService';
 import { DEPORTES, GENEROS, DEPORTE_DEFAULT } from '../../../constants/maestro';
 import { guardarDeporteActivo } from '../../../utils/deporteActivo';   // NUEVO (07)
 import { uploadImage } from '../../../services/imagenService';
+import { SelectorClub } from '../../../components/SelectorClub';
 
 // NUEVO: edad mínima para usar la app (la base de datos también lo valida: CFG_EDAD_MINIMA)
 const EDAD_MIN = 18;
@@ -276,6 +277,8 @@ function Step1({ data, setData, onNext, loading, completar }) {
         </View>
       </View>
       <Text style={styles.edadHint}>{t('registro.edadHint', { edad: EDAD_MIN })}</Text>
+
+      <SelectorClub value={data.club} onChange={(c) => setData({ ...data, club: c })} />
 
       {completar ? (
         data.correo ? (
@@ -642,7 +645,7 @@ export function RegisterScreen({ navigation, route }) {
     nombre: '', apellido: '', genero: '', dia: '', mes: '', anio: '',
     correo: '', celular: '', contrasena: '',
     terminos: false,
-    deporte: '', deportes: [],
+    deporte: '', deportes: [], club: null,
     nivel: '', partidos_semana: '', lecciones: '', nivel_fisico: '', mano: '',
     es_profesor: false, logros: '',
   });
@@ -802,6 +805,12 @@ export function RegisterScreen({ navigation, route }) {
         await usuarioService.guardarDeportes((data.deportes ?? []).map(d => DEPORTE_MAP[d]).filter(Boolean));
       } catch (e) {
         console.log('No se pudieron guardar los deportes elegidos:', e?.message);
+      }
+
+      // APP-AVO-065: club al que pertenece (opcional; si falla no detiene el registro)
+      if (data.club?.id) {
+        try { await usuarioService.actualizarClub(data.club.id); }
+        catch (e) { console.log('No se pudo guardar el club:', e?.message); }
       }
 
       // 4. Enviar cuestionario

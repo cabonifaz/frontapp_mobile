@@ -306,6 +306,13 @@
     "deportesHint": "Elige hasta 3. Solo verás esos deportes al entrar.",
     "deportesMinimo": "Deja al menos un deporte elegido."
   },
+  "club": {
+    "etiqueta": "Club al que pertenezco (opcional)",
+    "placeholder": "Selecciona tu club",
+    "titulo": "Tu club",
+    "buscar": "Buscar club",
+    "ninguno": "No pertenezco a ningún club"
+  },
   "estados": {
     "pendiente": "Pendiente",
     "confirmado": "Confirmado",

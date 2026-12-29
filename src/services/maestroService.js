@@ -6,6 +6,11 @@ export const maestroService = {
     return api.get(`/api/Maestro/canchas${params}`);
   },
 
+  // APP-AVO-064: catálogo de clubes (id_club, nombre, departamento)
+  async clubes() {
+    return api.get('/api/Maestro/clubes');
+  },
+
   async deportes() {
     return api.get('/api/Maestro/deportes');
   },
